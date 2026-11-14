@@ -1,0 +1,6 @@
+## Interface: 16001, 16002, 16003, 16100, 16101, 16200, 120105
+## Title: ForeverPad
+## Notes: Controller access to Baganator and every addon, on Forever's gamepad UI.
+## SavedVariables: ForeverPadDB
+
+ForeverPad.lua
