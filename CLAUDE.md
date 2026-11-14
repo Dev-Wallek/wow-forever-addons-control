@@ -4,7 +4,8 @@ Addon für WoW Forever (WoW-Variante mit eigener Controller-UI): Baganator und a
 
 ## Aufbau
 
-- `ForeverPad/` ist das Addon: `ForeverPad.toc`, `ForeverPad.lua` (SavedVariables `ForeverPadDB`, Chat-Ausgabe).
+- `ForeverPad/` ist das Addon: `ForeverPad.toc`, `ForeverPad.lua` (SavedVariables `ForeverPadDB`, Chat-Ausgabe, Log, `/fp`), `Probe.lua` (Sonden, nur per `/fp probe <name>`).
+- `docs/sonde.md`: wie die Sonden laufen und wohin ihre Ergebnisse gehen.
 - `wow_addons` ist ein Link auf den AddOns-Ordner des Spiels: nur lesen, nie committen. Die installierten Addons dort (Baganator, BaganatorGamepad, KeepOrSell, Titan …) sind Referenz für die echte API dieses Clients; Blizzards Quellcode liegt nicht auf dem Rechner.
 - Die Sandbox schreibt nicht in den AddOns-Ordner. Der Nutzer verlinkt `ForeverPad/` einmal von Hand dorthin.
 
@@ -18,4 +19,5 @@ Addon für WoW Forever (WoW-Variante mit eigener Controller-UI): Baganator und a
 ## Prüfungen
 
 - Syntax: `luajit -bl <datei>`.
-- Versehentliche globale Variablen: `luajit -bl <datei> | grep -oE 'G[GS]ET.*"[A-Za-z_]+"'`; jede `GSET` außer `ForeverPadDB` und `SLASH_*`/`SlashCmdList` ist ein Fehler, jede `GGET` muss eine Spiel-API sein.
+- Versehentliche globale Variablen: `luajit -bl <datei> | grep -oE 'G[GS]ET.*"[A-Za-z_0-9]+"'`; jede `GSET` außer `ForeverPadDB` und `SLASH_*`/`SlashCmdList` ist ein Fehler, jede `GGET` muss eine Spiel-API sein.
+- Logs im Spiel: `FP.Log` schreibt nach `ForeverPadDB.probe`; auf der Platte erst nach `/reload` oder Logout, in `WTF/Account/<Konto>/SavedVariables/ForeverPad.lua`.
