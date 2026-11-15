@@ -56,6 +56,19 @@ end
 
 local watcher = CreateFrame("Frame")
 local held, lastState = {}, nil
+local watched, lastWatched -- name of a frame whose shown state and anchors the probe follows
+
+local function WatchedState()
+    local frame = _G[watched]
+    if not frame then return "missing" end
+    local points = {}
+    for i = 1, frame:GetNumPoints() do
+        local point, relative, relativePoint, x, y = frame:GetPoint(i)
+        points[i] = Str(point) .. ">" .. Name(relative) .. ":" .. Str(relativePoint) .. " " .. Str(x) .. "," .. Str(y)
+    end
+    return "shown=" .. Str(frame:IsShown()) .. " visible=" .. Str(frame:IsVisible()) .. " alpha=" .. Str(frame:GetAlpha())
+        .. " points={" .. table.concat(points, ";") .. "}"
+end
 
 local function Watch()
     for _, button in ipairs(BUTTONS) do
@@ -71,6 +84,19 @@ local function Watch()
         lastState = state
         FP.Log("state " .. state)
     end
+    if watched then
+        local now = WatchedState()
+        if now ~= lastWatched then
+            lastWatched = now
+            FP.Log("watch " .. watched .. " " .. now)
+        end
+    end
+end
+
+-- arg: global frame name the running probe also follows; without arg, none.
+function P.watch(arg)
+    watched, lastWatched = arg, nil
+    FP.Print("Beobachte " .. Str(arg) .. ". Läuft mit /fp probe start.")
 end
 
 function P.start()
@@ -181,25 +207,33 @@ function P.cursor()
         .. " pointerShown=" .. Str(pointer and pointer:IsShown()) .. " " .. FocusState())
 end
 
--- Settings.OpenToCategory takes only the numeric id, not the name.
-local function CategoryNames()
-    local ids = {}
-    local ok = pcall(function()
+local function CategoriesByName()
+    local found = {}
+    pcall(function()
         for _, category in ipairs(SettingsPanel:GetCategoryList():GetAllCategories()) do
-            ids[category:GetName()] = category:GetID()
+            found[category:GetName()] = category
         end
     end)
-    return ok and ids or {}
+    return found
 end
 
--- arg: category name as shown in the AddOns tab, or its id.
+-- arg: category name as shown in the AddOns tab. Opens it the way ForeverCore
+-- does: the client's restricted opener through securecallfunction, since
+-- Settings.OpenToCategory runs Blizzard Lua under our call path. The opener
+-- wants a number; some addons (Baganator) set a string ID, so the log lists
+-- the category's numeric fields as candidates.
 function P.settings(arg)
-    arg = arg or "Baganator"
-    local ids = CategoryNames()
-    local id = ids[arg] or tonumber(arg)
-    if not id then return Done("settings", "no category " .. Str(arg) .. ", known={" .. Keys(ids) .. "}") end
-    local ok, err = pcall(function() Settings.OpenToCategory(id) end)
-    Done("settings", "OpenToCategory(" .. Str(arg) .. "=" .. Str(id) .. ") ok=" .. Str(ok) .. " err=" .. Str(err))
+    arg = arg or "KeepOrSell"
+    local category = CategoriesByName()[arg]
+    if not category then return Done("settings", "no category " .. Str(arg) .. ", known={" .. Keys(CategoriesByName()) .. "}") end
+    local numbers = {}
+    for key, value in pairs(category) do
+        if type(value) == "number" then numbers[#numbers + 1] = Str(key) .. "=" .. value end
+    end
+    local id = category:GetID()
+    if type(id) ~= "number" then return Done("settings", arg .. " id=" .. Str(id) .. " numbers={" .. table.concat(numbers, ",") .. "}") end
+    local ok, err = pcall(securecallfunction, C_SettingsUtil.OpenSettingsPanel, id)
+    Done("settings", arg .. " id=" .. id .. " ok=" .. Str(ok) .. " err=" .. Str(err))
 end
 
 -- arg: addon name.

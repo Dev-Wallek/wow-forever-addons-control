@@ -60,9 +60,9 @@ Refs: D-2, D-3
 
 Fragen, die nur das Spiel beantwortet. `/fp probe` bekommt dafür Unterbefehle, je einen pro Experiment. Jede Probe läuft einmal nach einem `/reload`; blockierte Aktionen schreibt ForeverPad über `ADDON_ACTION_BLOCKED` und `ADDON_ACTION_FORBIDDEN` ins eigene Log. Nur wenn ein Ergebnis unklar ist, läuft die Probe noch einmal.
 
-- [ ] Forevers echter Cursor auf dem Baganator-Fenster: öffnen, bedienen, schließen, danach ein Kampf; blockierte Aktionen ja oder nein
+- [x] Forevers echter Cursor auf dem Baganator-Fenster: öffnen, bedienen, schließen, danach ein Kampf; blockierte Aktionen ja oder nein
 - [ ] Einstellungsfenster (`Settings.OpenToCategory`), `AddonCompartmentFunc` und Minikarten-Knopf `OnClick` aus ForeverPad-Code geöffnet: blockiert danach Forevers Fensterwechsel oder Select
-- [ ] Unsichtbare Spieltasche aus einem `hooksecurefunc` auf `OpenBackpack` geschlossen (ein Hook auf `ToggleBackpack_Combined` feuert beim Radialmenü nicht), danach Esc und ein Kampf: blockierte Aktionen ja oder nein
+- [x] Unsichtbare Spieltasche aus einem `hooksecurefunc` auf `OpenBackpack` geschlossen (ein Hook auf `ToggleBackpack_Combined` feuert beim Radialmenü nicht), danach Esc und ein Kampf: blockierte Aktionen ja oder nein
 - [x] A ohne Priorität per Override-Binding auf einen Baganator-Item-Button gelegt, solange das Fenster offen ist; die Sonde liest jeden Frame `GetBindingAction("PAD1", true)`: bleibt die Belegung, oder setzt Forever seine wieder darüber
 - [x] `/fp probe addons`: `C_AddOns.SaveAddOns()` und `ReloadUI()` aus der Liste heraus bei offener Addon-Liste; die Änderung bleibt nach dem Neuladen erhalten
 - [x] Makro-Button mit einem Text über 255 Zeichen: läuft er ganz (nein, nach 255 Zeichen ist Schluss)

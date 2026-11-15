@@ -50,6 +50,14 @@ Das Log hat eine `state`-Zeile bei jeder Änderung von Fokus-Rahmen, `shownFrame
 | `addons` | `SaveAddOns` + `ReloadUI` speichert (`changed={}` bei 38 Addons), auch außerhalb der Addon-Liste |
 | `macro` | Je Klick liefen nur 3 der 30 Zeilen, also etwa 255 Zeichen: `macrotext` ist wie Makros auf 255 Zeichen begrenzt |
 
+## S-3: Ergebnisse, Lauf 2
+
+| Experiment | Ergebnis |
+|---|---|
+| `cursor` | Blockiert: `SmartNavigation:SelectButton` aus Addon-Code löst „Interface-Aktion fehlgeschlagen“ aus (`SmartNavigation.lua:84`). Forevers echter Cursor ist für ForeverPad tabu |
+| `bags` | Der Weg ist `GamepadRadial.lua:619` → `ToggleBackpack_Combined` (`ContainerFrame.lua:176`) → `OpenBackpack`. ForeverPad schloss `ContainerFrameCombinedBags`; danach Esc und Kampf ohne Blockade |
+| `settings` | `Settings.OpenToCategory` will eine Zahl; Baganator setzt seine Kategorie-ID auf den Namen. ForeverCore öffnet Einstellungen über `securecallfunction(C_SettingsUtil.OpenSettingsPanel, id)`, weil der Lua-Weg blockiert; die Sonde macht es jetzt genauso |
+
 Im Chat stand einmal "Interface-Aktion auf Grund eines Addons fehlgeschlagen", ohne `ADDON_ACTION_*`-Zeile im Log. ForeverPad hängt sich jetzt zusätzlich an die Funktion, die diese Zeile ausgibt, und schreibt den Aufruf-Stack ins Log.
 
 ## S-3: Taint-Experimente
@@ -65,7 +73,7 @@ Das Taint-Log des Spiels ist nicht nötig; blockierte Aktionen stehen im Forever
 | Befehl | Vorher | Was es tut |
 |---|---|---|
 | `/fp probe cursor` | Baganator-Taschen offen | Setzt Forevers echten Cursor über `SmartNavigation:SelectButton` auf das erste Item. Danach Fenster bedienen, schließen, Kampf. |
-| `/fp probe settings [Name]` | – | `Settings.OpenToCategory` für eine Kategorie, wie sie im AddOns-Reiter der Einstellungen heißt (Vorgabe `Baganator`). Bei unbekanntem Namen nennt das Log alle Kategorien. |
+| `/fp probe settings [Name]` | – | Öffnet eine Kategorie, wie sie im AddOns-Reiter der Einstellungen heißt (Vorgabe `KeepOrSell`), über den Weg von ForeverCore. Bei unbekanntem Namen nennt das Log alle Kategorien, bei einer ID aus Text die Zahlenfelder der Kategorie. |
 | `/fp probe compartment [Addon]` | – | Ruft die `AddonCompartmentFunc` des Addons auf (Vorgabe `Baganator`; auch `RareScanner`, `SkillUpForever`, `Leatrix_Plus`). |
 | `/fp probe ldb [Name]` | – | Ruft `OnClick` des LibDataBroker-Starters auf, mit seinem Minikarten-Knopf als Anker, sonst einem Rahmen von ForeverPad. Ohne Name listet das Log alle Starter. |
 | `/fp probe bags` | Baganator an | Schaltet um: Nach jedem `OpenBackpack` (Radialmenü „Taschen“) schließt ForeverPad die unsichtbaren Spieltaschen und schreibt den Aufruf-Stack ins Log. Danach Esc und Kampf. |
@@ -73,6 +81,6 @@ Das Taint-Log des Spiels ist nicht nötig; blockierte Aktionen stehen im Forever
 | `/fp probe addons` | – | Zeigt oben den Knopf „FP: Speichern + neu laden“. Addon-Liste öffnen, ein Addon umschalten, Knopf anklicken. Nach dem Neuladen steht im Log, ob sich ein Zustand geändert hat (`changed={}` heißt: alles gespeichert). Die Änderung danach wieder zurückstellen. |
 | `/fp probe macro` | – | Zeigt den Knopf „FP: Makro“ mit 30 `/run`-Zeilen, zusammen über 1700 Zeichen. Anklicken; jede gelaufene Zeile steht im Log. Fragt das Spiel, ob Skripte erlaubt sind, mit Ja bestätigen. |
 
-`/fp probe frame <Name>` schreibt einen Rahmen und seine Eltern-Kette ins Log (sichtbar, Alpha, Ebene, Maus).
+`/fp probe frame <Name>` schreibt einen Rahmen mit Ankern, Kindern und Eltern-Kette ins Log (sichtbar, Alpha, Ebene, Maus). `/fp probe watch <Name>` lässt die laufende Sonde zusätzlich jede Änderung von Sichtbarkeit und Ankern dieses Rahmens loggen.
 
 Ergebnisse gehen danach hier ein, je Experiment: blockiert ja oder nein, mit der Log-Zeile.
