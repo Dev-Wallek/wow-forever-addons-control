@@ -138,6 +138,20 @@ Kind: human
 
 ### S-10 Einträge aus den vier Quellen sammeln
 
+Nur Daten, noch kein Fenster. Neue Datei `Commands.lua` mit `FP.Commands()`: eine Liste von Gruppen, je Addon eine, benannt nach dem TOC-Feld `Title` ohne Farbcodes, sortiert nach Name. Jeder Eintrag hat eine Art (`slash`, `settings`, `compartment`, `ldb`) und was S-11 zum Ausführen braucht.
+
+- Slash-Befehle: jeder Schlüssel in `SlashCmdList` mit allen `SLASH_<Schlüssel><n>`. Das Addon nennt `issecurevariable(SlashCmdList, Schlüssel)`; sichere Einträge sind Befehle des Spiels und fehlen. Befehle aus `LibStub("AceConsole-3.0").commands` ordnet ForeverPad anders zu, weil `issecurevariable` dort das Addon mit der geladenen Bibliothekskopie nennt: zuerst über den AceConfig-Namen (`AceConfigCmd-3.0:GetChatCommandOptions`), dann über den Befehl selbst, wenn er wie ein geladenes Addon heißt, dann über einen schon zugeordneten Befehl mit derselben Funktion (RareScanner: `/rarescanner` und `/rs`). Was so kein Addon findet, gilt als Bibliotheks-Befehl (Titans Ace3: `/ace3`, `/rl`, `/print`) und ist ausgeblendet.
+- Einstellungsseiten: alle Kategorien aus `SettingsPanel`, deren Name ein Addon gesetzt hat (`issecurevariable(category, "name")`), mit Name und ID. Eine Text-ID (Baganator) ist als „nicht direkt öffnbar“ markiert (D-9).
+- Addon-Fach: jedes geladene Addon mit TOC-Feld `AddonCompartmentFunc`, mit dem Namen der Funktion.
+- LibDataBroker: jedes Objekt mit `OnClick`, dem Addon zugeordnet, wenn sein Name wie ein geladenes Addon heißt oder damit beginnt (`TitanUI` → Titan), sonst eine Gruppe mit seinem eigenen Namen.
+- `/fp probe commands` schreibt alle Gruppen mit ihren Einträgen und die ausgeblendeten Befehle ins Log.
+
+- [x] `FP.Commands()` sammelt Slash-Befehle, Einstellungsseiten, Addon-Fach und LibDataBroker, gruppiert nach TOC-Titel
+- [x] AceConsole-Befehle über AceConfig-Name, Befehlsname und gleiche Funktion zugeordnet, der Rest ausgeblendet
+- [x] Text-IDs als nicht direkt öffnbar markiert
+- [x] `/fp probe commands` schreibt die Liste ins Log
+- [ ] Im Spiel: du prüfst die Liste im Log: jedes installierte Addon mit Befehl, Einstellungsseite, Fach oder Minikarten-Knopf steht in seiner Gruppe, keine Bibliotheks-Befehle, keine Befehle des Spiels
+
 Depends on: S-4
 Refs: D-9
 

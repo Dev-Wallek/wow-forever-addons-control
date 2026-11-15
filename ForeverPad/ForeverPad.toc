@@ -5,4 +5,5 @@
 
 ForeverPad.lua
 Bags.lua
+Commands.lua
 Probe.lua

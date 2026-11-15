@@ -356,6 +356,24 @@ loginCheck:SetScript("OnEvent", function()
     FP.Log("addons: after reload " .. count .. " compared, changed={" .. table.concat(changed, ",") .. "}")
 end)
 
+-- Logs the command list's entries (S-10), one line per group.
+function P.commands()
+    local groups, hidden = FP.Commands()
+    local count = 0
+    for _, group in ipairs(groups) do
+        local parts = {}
+        for i, entry in ipairs(group.entries) do
+            local text = entry.kind .. " " .. Str(entry.text)
+            if entry.aliases and #entry.aliases > 1 then text = text .. " (" .. table.concat(entry.aliases, ",") .. ")" end
+            if entry.kind == "settings" then text = text .. " id=" .. Str(entry.id) .. (entry.openable and "" or " not openable") end
+            parts[i] = text
+        end
+        count = count + #parts
+        FP.Log("commands: " .. group.title .. ": " .. table.concat(parts, "; "))
+    end
+    Done("commands", #groups .. " groups, " .. count .. " entries, hidden library commands={" .. table.concat(hidden, ",") .. "}")
+end
+
 local MACRO_LINES = 30
 
 -- A secure macro button whose macrotext is far over 255 characters; each line

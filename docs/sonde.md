@@ -95,3 +95,7 @@ Das Taint-Log des Spiels ist nicht nötig; blockierte Aktionen stehen im Forever
 `/fp probe frame <Name>` schreibt einen Rahmen mit Ankern, Kindern und Eltern-Kette ins Log (sichtbar, Alpha, Ebene, Maus). `/fp probe watch <Name>` lässt die laufende Sonde zusätzlich jede Änderung von Sichtbarkeit und Ankern dieses Rahmens loggen.
 
 Ergebnisse gehen danach hier ein, je Experiment: blockiert ja oder nein, mit der Log-Zeile.
+
+## S-10: Befehlsliste
+
+`/fp probe commands`, dann `/reload`. Das Log hat je Addon eine Zeile `commands: <Titel>: <Art> <Text>; …` (Arten `slash`, `settings` mit ID und „not openable“ bei Text-ID, `compartment`, `ldb`) und am Ende die Zahl der Gruppen und Einträge mit den ausgeblendeten Bibliotheks-Befehlen.
