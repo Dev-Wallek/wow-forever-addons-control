@@ -174,15 +174,25 @@ function P.cursor()
         .. " pointerShown=" .. Str(pointer and pointer:IsShown()) .. " " .. FocusState())
 end
 
--- arg: AceConfig app name, category id or name.
+-- Settings.OpenToCategory takes only the numeric id, not the name.
+local function CategoryNames()
+    local ids = {}
+    local ok = pcall(function()
+        for _, category in ipairs(SettingsPanel:GetCategoryList():GetAllCategories()) do
+            ids[category:GetName()] = category:GetID()
+        end
+    end)
+    return ok and ids or {}
+end
+
+-- arg: category name as shown in the AddOns tab, or its id.
 function P.settings(arg)
-    arg = arg or "RareScanner"
-    local dialog = LibStub and LibStub("AceConfigDialog-3.0", true)
-    local map = dialog and dialog.BlizOptionsIDMap or {}
-    local id = map[arg] or tonumber(arg) or arg
+    arg = arg or "Baganator"
+    local ids = CategoryNames()
+    local id = ids[arg] or tonumber(arg)
+    if not id then return Done("settings", "no category " .. Str(arg) .. ", known={" .. Keys(ids) .. "}") end
     local ok, err = pcall(function() Settings.OpenToCategory(id) end)
-    Done("settings", "OpenToCategory(" .. Str(id) .. ") ok=" .. Str(ok) .. " err=" .. Str(err)
-        .. " aceIds={" .. Keys(map) .. "}")
+    Done("settings", "OpenToCategory(" .. Str(arg) .. "=" .. Str(id) .. ") ok=" .. Str(ok) .. " err=" .. Str(err))
 end
 
 -- arg: addon name.
@@ -214,13 +224,14 @@ for i = 1, 6 do BAG_FRAMES[#BAG_FRAMES + 1] = "ContainerFrame" .. i end
 local bagsOn, bagsHooked = false, false
 
 -- Toggles closing the game's bags that the gamepad radial opens (unseen
--- while Baganator hides them).
+-- while Baganator hides them). Hooks OpenBackpack, the global the radial's
+-- path reaches; a hook on ToggleBackpack_Combined does not fire for the radial
+-- (measured), so the radial likely holds its own reference to that function.
 function P.bags()
-    if not ToggleBackpack_Combined then return Done("bags", "no ToggleBackpack_Combined") end
     bagsOn = not bagsOn
     if bagsOn and not bagsHooked then
         bagsHooked = true
-        hooksecurefunc("ToggleBackpack_Combined", function()
+        hooksecurefunc("OpenBackpack", function()
             if not bagsOn then return end
             local closed = {}
             for _, name in ipairs(BAG_FRAMES) do
@@ -230,7 +241,7 @@ function P.bags()
                     closed[#closed + 1] = name
                 end
             end
-            FP.Log("bags: ToggleBackpack_Combined ran, closed={" .. table.concat(closed, ",") .. "}")
+            FP.Log("bags: OpenBackpack ran, closed={" .. table.concat(closed, ",") .. "}\n" .. debugstack(2, 6, 0))
         end)
     end
     Done("bags", "closing " .. (bagsOn and "on" or "off"))

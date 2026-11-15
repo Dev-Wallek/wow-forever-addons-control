@@ -31,6 +31,12 @@ events:SetScript("OnEvent", function(_, event, name, func)
     elseif event == "PLAYER_LOGIN" then
         FP.Log("login")
         FP.Print("geladen.")
+        -- The chat line "Interface action failed" appeared without an ADDON_ACTION_* event reaching us.
+        if DisplayInterfaceActionBlockedMessage then
+            hooksecurefunc("DisplayInterfaceActionBlockedMessage", function()
+                FP.Log("blocked message shown\n" .. debugstack(2, 8, 0))
+            end)
+        end
     elseif event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
         FP.Log(event .. " addon=" .. tostring(name) .. " func=" .. tostring(func))
     end

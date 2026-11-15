@@ -35,7 +35,7 @@ Legt das Git-Repo an und ein leeres Addon, das das Spiel lädt. Ohne Repo gibt e
 - [x] `git init` im Projektordner; `.gitignore` schließt `wow_addons` und `BagProbe` aus
 - [x] Ordner `ForeverPad/` mit `ForeverPad.toc` (Interface-Version aus `select(4, GetBuildInfo())`, im Spiel abgelesen; bis dahin die Liste aus BagProbe.toc), `## SavedVariables: ForeverPadDB` und `ForeverPad.lua`, das beim Login eine Zeile in den Chat schreibt
 - [x] `CLAUDE.md` im Projekt mit den Prüfungen (`luajit -bl` für Syntax, Suche nach versehentlichen globalen Variablen), dem Hinweis, dass die Sandbox nicht in den AddOns-Ordner schreibt, und der Regel "Rahmen nur am Namen erkennen"
-- [ ] Du verlinkst `ForeverPad/` in den AddOns-Ordner (Befehl steht im Bericht des Schritts), startest das Spiel neu und siehst die Login-Zeile
+- [x] Du verlinkst `ForeverPad/` in den AddOns-Ordner (Befehl steht im Bericht des Schritts), startest das Spiel neu und siehst die Login-Zeile
 
 Depends on: none
 Refs: D-1
@@ -47,10 +47,10 @@ Refs: D-1
 ForeverPad bekommt `/fp probe`. Die Sonde schreibt nach `ForeverPadDB.probe`, bei jedem Fokuswechsel des Managers: welches Fenster den Fokus hat, die Liste `shownFrames`, und welche Aktion auf L1, R1, L2 und R2 liegt (`GetBindingAction(key, true)`). Weil der Manager die Tasten auch über Rahmen-Handler lesen kann, protokolliert sie zusätzlich jeden Tastendruck des Pads (`OnGamePadButtonDown`) mit dem Rahmen, der ihn bekommt.
 
 - [x] Du öffnest nacheinander: Händler, Charakter, Zauberbuch, Berufe, Weltkarte, Spielmenü, Addon-Liste, und drückst in jedem L1, R1, L2, R2
-- [ ] Zweiter Lauf: Spieltaschen (Baganator aus), Baganator-Taschen, Händler mit Baganator-Taschen, Charakter und Zauberbuch gleichzeitig offen; in der Addon-Liste den Cursor bis ganz nach unten
+- [x] Zweiter Lauf: Spieltaschen (Baganator aus), Baganator-Taschen, Händler mit Baganator-Taschen, Charakter und Zauberbuch gleichzeitig offen; in der Addon-Liste den Cursor bis ganz nach unten
 - [x] `/console exportInterfaceFiles code` im Chat bewirkt nichts; Forevers Quellcode bleibt unbekannt
-- [ ] Ergebnis als Tabelle in `docs/sonde.md`: Fenster, Fokus-Rahmen, `shownFrames`, Belegung und Empfänger von L1/R1/L2/R2
-- [ ] Die Tabelle beantwortet, ob Forevers Fenster L1/R1 für Tabs nutzen, ob eines L2/R2 selbst belegt, ob Baganator in `shownFrames` auftaucht und ob Forevers Cursor den Neu-laden-Knopf der Addon-Liste erreicht
+- [x] Ergebnis als Tabelle in `docs/sonde.md`: Fenster, Fokus-Rahmen, `shownFrames`, Belegung und Empfänger von L1/R1/L2/R2
+- [x] Die Tabelle beantwortet, ob Forevers Fenster L1/R1 für Tabs nutzen, ob eines L2/R2 selbst belegt, ob Baganator in `shownFrames` auftaucht und ob Forevers Cursor den Neu-laden-Knopf der Addon-Liste erreicht
 
 Depends on: S-1
 Kind: spike
@@ -62,10 +62,10 @@ Fragen, die nur das Spiel beantwortet. `/fp probe` bekommt dafür Unterbefehle, 
 
 - [ ] Forevers echter Cursor auf dem Baganator-Fenster: öffnen, bedienen, schließen, danach ein Kampf; blockierte Aktionen ja oder nein
 - [ ] Einstellungsfenster (`Settings.OpenToCategory`), `AddonCompartmentFunc` und Minikarten-Knopf `OnClick` aus ForeverPad-Code geöffnet: blockiert danach Forevers Fensterwechsel oder Select
-- [ ] Unsichtbare Spieltasche aus einem `hooksecurefunc` auf `ToggleBackpack_Combined` geschlossen, danach Esc und ein Kampf: blockierte Aktionen ja oder nein
-- [ ] A ohne Priorität per Override-Binding auf einen Baganator-Item-Button gelegt, solange das Fenster offen ist; die Sonde liest jeden Frame `GetBindingAction("PAD1", true)`: bleibt die Belegung, oder setzt Forever seine wieder darüber
-- [ ] `/fp probe addons`: `C_AddOns.SaveAddOns()` und `ReloadUI()` aus der Liste heraus bei offener Addon-Liste; die Änderung bleibt nach dem Neuladen erhalten
-- [ ] Makro-Button mit einem Text über 255 Zeichen: läuft er ganz
+- [ ] Unsichtbare Spieltasche aus einem `hooksecurefunc` auf `OpenBackpack` geschlossen (ein Hook auf `ToggleBackpack_Combined` feuert beim Radialmenü nicht), danach Esc und ein Kampf: blockierte Aktionen ja oder nein
+- [x] A ohne Priorität per Override-Binding auf einen Baganator-Item-Button gelegt, solange das Fenster offen ist; die Sonde liest jeden Frame `GetBindingAction("PAD1", true)`: bleibt die Belegung, oder setzt Forever seine wieder darüber
+- [x] `/fp probe addons`: `C_AddOns.SaveAddOns()` und `ReloadUI()` aus der Liste heraus bei offener Addon-Liste; die Änderung bleibt nach dem Neuladen erhalten
+- [x] Makro-Button mit einem Text über 255 Zeichen: läuft er ganz (nein, nach 255 Zeichen ist Schluss)
 - [ ] Ergebnisse in `docs/sonde.md`
 
 Depends on: S-1

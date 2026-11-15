@@ -29,7 +29,28 @@ Das Log hat eine `state`-Zeile bei jeder Änderung von Fokus-Rahmen, `shownFrame
 - `shownFrames` hatte immer genau ein Fenster, weil jedes allein offen war.
 - In der Addon-Liste landet Forevers Cursor zuerst auf `AddonListCloseButton`.
 - Bei einem R2-Druck im Händlerfenster nahm `GamepadPetActionFlyout` (Begleiter-Ausklappmenü) Pad-Tasten an.
-- Offen: Baganator und Spieltaschen, mehrere Fenster gleichzeitig, Bank.
+### Ergebnis, Lauf 2
+
+- Mehrere Fenster gleichzeitig: `shownFrames` hält alle (z. B. `ProfessionsFrame,CharacterFrame,PlayerSpellsFrame`), L2/R2 wechseln den Fokus reihum, L1/R1 folgen dem fokussierten Fenster.
+- Spieltaschen ohne Baganator: `ContainerFrameCombinedBags` kommt in `shownFrames`, L1/R1 bleiben allgemein.
+- Baganator taucht nie in `shownFrames` auf, auch nicht beim Händler.
+- Addon-Liste: Forevers Cursor erreicht nur `AddonListCloseButton` und die Zeilen der Liste, nie den Neu-laden-Knopf.
+- Offen: Bank.
+
+## S-3: Ergebnisse, Lauf 1
+
+| Experiment | Ergebnis |
+|---|---|
+| `cursor` | nicht gelaufen: Baganator-Fenster war nicht offen |
+| `settings` | Name statt Zahl: Fehler, `Settings.OpenToCategory` will die Kategorie-ID. Sonde sucht die ID jetzt über den Namen |
+| `compartment` | Baganator und SkillUpForever öffnen ohne Fehler; RareScanner ist aus. SpeedyAutoLoot hat kein Fach, nur `/sal` |
+| `ldb` | Spoken öffnet seine allgemeinen Einstellungen. Bekannte Starter: `Leatrix_Plus`, `Spoken`, `TitanUI` |
+| `bags` | Hook auf `ToggleBackpack_Combined` lief nie. Sonde hängt jetzt an `OpenBackpack` |
+| `pad1` | A ohne Priorität: Forevers Belegung bleibt oben, solange Forevers UI den Fokus hat; unsere kam nur zeitweise durch (ein Klick erreichte den Knopf). ForeverPad braucht Priorität, solange sein Fenster aktiv ist |
+| `addons` | `SaveAddOns` + `ReloadUI` speichert (`changed={}` bei 38 Addons), auch außerhalb der Addon-Liste |
+| `macro` | Je Klick liefen nur 3 der 30 Zeilen, also etwa 255 Zeichen: `macrotext` ist wie Makros auf 255 Zeichen begrenzt |
+
+Im Chat stand einmal "Interface-Aktion auf Grund eines Addons fehlgeschlagen", ohne `ADDON_ACTION_*`-Zeile im Log. ForeverPad hängt sich jetzt zusätzlich an die Funktion, die diese Zeile ausgibt, und schreibt den Aufruf-Stack ins Log.
 
 ## S-3: Taint-Experimente
 
@@ -44,10 +65,10 @@ Das Taint-Log des Spiels ist nicht nötig; blockierte Aktionen stehen im Forever
 | Befehl | Vorher | Was es tut |
 |---|---|---|
 | `/fp probe cursor` | Baganator-Taschen offen | Setzt Forevers echten Cursor über `SmartNavigation:SelectButton` auf das erste Item. Danach Fenster bedienen, schließen, Kampf. |
-| `/fp probe settings [Name]` | – | `Settings.OpenToCategory` für eine AceConfig-App (Vorgabe `RareScanner`) oder eine Kategorie-ID. Das Log nennt alle bekannten AceConfig-Namen. |
+| `/fp probe settings [Name]` | – | `Settings.OpenToCategory` für eine Kategorie, wie sie im AddOns-Reiter der Einstellungen heißt (Vorgabe `Baganator`). Bei unbekanntem Namen nennt das Log alle Kategorien. |
 | `/fp probe compartment [Addon]` | – | Ruft die `AddonCompartmentFunc` des Addons auf (Vorgabe `Baganator`; auch `RareScanner`, `SkillUpForever`, `Leatrix_Plus`). |
 | `/fp probe ldb [Name]` | – | Ruft `OnClick` des LibDataBroker-Starters auf, mit seinem Minikarten-Knopf als Anker, sonst einem Rahmen von ForeverPad. Ohne Name listet das Log alle Starter. |
-| `/fp probe bags` | Baganator an | Schaltet um: Nach jedem `ToggleBackpack_Combined` (Radialmenü „Taschen“) schließt ForeverPad die unsichtbaren Spieltaschen. Danach Esc und Kampf. |
+| `/fp probe bags` | Baganator an | Schaltet um: Nach jedem `OpenBackpack` (Radialmenü „Taschen“) schließt ForeverPad die unsichtbaren Spieltaschen und schreibt den Aufruf-Stack ins Log. Danach Esc und Kampf. |
 | `/fp probe pad1` | Baganator-Taschen offen | Legt A für 10 Sekunden ohne Priorität auf einen Knopf von ForeverPad und liest jeden Frame, was auf A liegt. In der Zeit A im Baganator-Fenster drücken. |
 | `/fp probe addons` | – | Zeigt oben den Knopf „FP: Speichern + neu laden“. Addon-Liste öffnen, ein Addon umschalten, Knopf anklicken. Nach dem Neuladen steht im Log, ob sich ein Zustand geändert hat (`changed={}` heißt: alles gespeichert). Die Änderung danach wieder zurückstellen. |
 | `/fp probe macro` | – | Zeigt den Knopf „FP: Makro“ mit 30 `/run`-Zeilen, zusammen über 1700 Zeichen. Anklicken; jede gelaufene Zeile steht im Log. Fragt das Spiel, ob Skripte erlaubt sind, mit Ja bestätigen. |
