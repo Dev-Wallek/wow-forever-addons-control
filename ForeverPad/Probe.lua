@@ -97,10 +97,17 @@ local function Done(name, text)
     FP.Print("Sonde " .. name .. ": " .. text)
 end
 
--- arg: global frame name; logs it and its parent chain.
+-- arg: global frame name; logs its anchors, children and parent chain.
 function P.frame(arg)
     local frame = arg and _G[arg]
     if type(frame) ~= "table" or not frame.GetParent then return Done("frame", "no frame " .. Str(arg)) end
+    local points, children = {}, {}
+    for i = 1, frame:GetNumPoints() do
+        local point, relative, relativePoint = frame:GetPoint(i)
+        points[i] = Str(point) .. ">" .. Name(relative) .. ":" .. Str(relativePoint)
+    end
+    for i, child in ipairs({ frame:GetChildren() }) do children[i] = Name(child) .. (child:IsShown() and "+" or "-") end
+    Done("frame", Name(frame) .. " points={" .. table.concat(points, ",") .. "} children={" .. table.concat(children, ",") .. "}")
     while frame do
         local ok, info = pcall(function()
             return Name(frame) .. " shown=" .. Str(frame:IsShown()) .. " visible=" .. Str(frame:IsVisible())
