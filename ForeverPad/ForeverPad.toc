@@ -4,4 +4,5 @@
 ## SavedVariables: ForeverPadDB
 
 ForeverPad.lua
+Bags.lua
 Probe.lua

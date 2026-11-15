@@ -4,7 +4,7 @@ Addon für WoW Forever (WoW-Variante mit eigener Controller-UI): Baganator und a
 
 ## Aufbau
 
-- `ForeverPad/` ist das Addon: `ForeverPad.toc`, `ForeverPad.lua` (SavedVariables `ForeverPadDB`, Chat-Ausgabe, Log, `/fp`), `Probe.lua` (Sonden, nur per `/fp probe <name>`).
+- `ForeverPad/` ist das Addon: `ForeverPad.toc`, `ForeverPad.lua` (SavedVariables `ForeverPadDB`, Chat-Ausgabe, Log, `/fp`), `Bags.lua` (Radialmenü „Taschen“ schaltet Baganator um), `Probe.lua` (Sonden, nur per `/fp probe <name>`).
 - `docs/sonde.md`: wie die Sonden laufen und wohin ihre Ergebnisse gehen.
 - `wow_addons` ist ein Link auf den AddOns-Ordner des Spiels: nur lesen, nie committen. Die installierten Addons dort (Baganator, BaganatorGamepad, KeepOrSell, Titan …) sind Referenz für die echte API dieses Clients; Blizzards Quellcode liegt nicht auf dem Rechner.
 - Die Sandbox schreibt nicht in den AddOns-Ordner. Der Nutzer verlinkt `ForeverPad/` einmal von Hand dorthin.

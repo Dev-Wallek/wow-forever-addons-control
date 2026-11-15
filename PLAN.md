@@ -91,6 +91,16 @@ Refs: D-4, D-8, D-9, D-13, D-15
 
 Forevers Radialmenü ruft `ToggleBackpack_Combined` direkt auf; Baganator hängt sich dort nicht ein. Die Spieltaschen öffnen sich unsichtbar (Baganator hängt sie an einen versteckten Rahmen) und schlucken danach Esc. ForeverPad hängt sich nur ein, wenn Baganator geladen ist, ersetzt die Funktion nicht, schaltet über Baganators `ToggleAllBags` um (das einen zweiten Aufruf im selben Frame ignoriert) und schließt die unsichtbaren Spieltaschen, so wie S-3 es als sauber gemessen hat.
 
+Neue Datei `Bags.lua`. Beim Login, nur mit geladenem Baganator: `hooksecurefunc("OpenBackpack")`. Der Hook schließt bei jedem Aufruf die unsichtbaren Spieltaschen (`ContainerFrameCombinedBags`, `ContainerFrame1-6`); damit gilt die Spieltasche für das Spiel immer als zu, und jedes „Taschen“ im Radialmenü läuft wieder über `OpenBackpack`, auch nach einem Öffnen beim Händler. Baganator schaltet er nur um, wenn `GamepadRadial` im Aufruf-Stack steht. Ein saubereres Signal gibt es nicht: das Radialmenü hält seine eigene Referenz, ein Hook auf `ToggleBackpack_Combined` feuert nicht, und Baganator selbst erkennt `OpenAllBags` auf dieselbe Weise im Stack. Andere Wege (Händler, `OpenAllBags`, Baganators eigene Aufrufe) schalten nicht um; käme doch ein zweiter Aufruf im selben Frame, ignoriert ihn Baganators `ToggleAllBags`. Die Sonde `bags` nutzt dieselbe Schließ-Funktion.
+
+- [x] `Bags.lua` hängt sich nur bei geladenem Baganator ein (`C_AddOns.IsAddOnLoaded`) und ersetzt keine globale Funktion
+- [x] Umschalten nur auf dem Weg über das Radialmenü, über Baganators `ToggleAllBags`
+- [x] Unsichtbare Spieltaschen nach jedem `OpenBackpack` geschlossen
+- [ ] Im Spiel: „Taschen“ im Radialmenü öffnet Baganators Taschen sichtbar, ein zweites Mal schließt sie
+- [ ] Im Spiel: nach dem Öffnen über das Radialmenü schließt ein Esc die Taschen
+- [ ] Im Spiel: Händler öffnet und schließt Baganator wie bisher; „Taschen“ im Radialmenü danach schaltet mit einem Druck um
+- [ ] Im Spiel: keine `ADDON_ACTION_*`-Zeile im Log nach Radialmenü, Esc und einem Kampf
+
 Depends on: S-2, S-3
 Refs: D-8
 

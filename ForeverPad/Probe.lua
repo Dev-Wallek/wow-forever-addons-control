@@ -260,8 +260,6 @@ function P.ldb(arg)
     Done("ldb", arg .. " OnClick on " .. Name(frame) .. " ok=" .. Str(ok) .. " err=" .. Str(err))
 end
 
-local BAG_FRAMES = { "ContainerFrameCombinedBags" }
-for i = 1, 6 do BAG_FRAMES[#BAG_FRAMES + 1] = "ContainerFrame" .. i end
 local bagsOn, bagsHooked = false, false
 
 -- Toggles closing the game's bags that the gamepad radial opens (unseen
@@ -274,14 +272,7 @@ function P.bags()
         bagsHooked = true
         hooksecurefunc("OpenBackpack", function()
             if not bagsOn then return end
-            local closed = {}
-            for _, name in ipairs(BAG_FRAMES) do
-                local frame = _G[name]
-                if frame and frame:IsShown() then
-                    frame:Hide()
-                    closed[#closed + 1] = name
-                end
-            end
+            local closed = FP.CloseHiddenBags()
             FP.Log("bags: OpenBackpack ran, closed={" .. table.concat(closed, ",") .. "}\n" .. debugstack(2, 6, 0))
         end)
     end
