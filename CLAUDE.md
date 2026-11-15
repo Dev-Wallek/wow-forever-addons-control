@@ -1,6 +1,6 @@
 # ForeverPad
 
-Addon für WoW Forever (WoW-Variante mit eigener Controller-UI): Baganator und alle installierten Addons per Controller bedienbar, auf Basis von Forevers Controller-UI. Fahrplan und Entscheidungen: `PLAN.md`.
+Sonden-Addon für WoW Forever (WoW-Variante mit eigener Controller-UI): misst im Spiel, was Controller-Code dort darf (Fokus, Tasten, Taint). Die eigentlichen Funktionen (Baganator und alle installierten Addons per Controller) entstehen als Module in einem Fork von ImprovedForever; Plan und Entscheidungen liegen dort. Dieses Addon wird nicht ausgeliefert.
 
 ## Aufbau
 
