@@ -46,10 +46,11 @@ Refs: D-1
 
 ForeverPad bekommt `/fp probe`. Die Sonde schreibt nach `ForeverPadDB.probe`, bei jedem Fokuswechsel des Managers: welches Fenster den Fokus hat, die Liste `shownFrames`, und welche Aktion auf L1, R1, L2 und R2 liegt (`GetBindingAction(key, true)`). Weil der Manager die Tasten auch über Rahmen-Handler lesen kann, protokolliert sie zusätzlich jeden Tastendruck des Pads (`OnGamePadButtonDown`) mit dem Rahmen, der ihn bekommt.
 
-- [ ] Du öffnest nacheinander: Händler, Charakter, Zauberbuch, Berufe, Spieltaschen (Baganator aus), Baganator, Bank, Addon-Liste, Einstellungsfenster, und drückst in jedem L1, R1, L2, R2; danach `/reload`
-- [ ] Du tippst einmal `/console exportInterfaceFiles code` in den Chat; entsteht ein Ordner `BlizzardInterfaceCode`, nutzen alle weiteren Schritte ihn als Quelle
+- [x] Du öffnest nacheinander: Händler, Charakter, Zauberbuch, Berufe, Weltkarte, Spielmenü, Addon-Liste, und drückst in jedem L1, R1, L2, R2
+- [ ] Zweiter Lauf: Spieltaschen (Baganator aus), Baganator-Taschen, Händler mit Baganator-Taschen, Charakter und Zauberbuch gleichzeitig offen; in der Addon-Liste den Cursor bis ganz nach unten
+- [x] `/console exportInterfaceFiles code` im Chat bewirkt nichts; Forevers Quellcode bleibt unbekannt
 - [ ] Ergebnis als Tabelle in `docs/sonde.md`: Fenster, Fokus-Rahmen, `shownFrames`, Belegung und Empfänger von L1/R1/L2/R2
-- [ ] Die Tabelle beantwortet, ob Forevers Fenster L1/R1 für Tabs nutzen, ob eines L2/R2 selbst belegt und ob Baganator in `shownFrames` auftaucht
+- [ ] Die Tabelle beantwortet, ob Forevers Fenster L1/R1 für Tabs nutzen, ob eines L2/R2 selbst belegt, ob Baganator in `shownFrames` auftaucht und ob Forevers Cursor den Neu-laden-Knopf der Addon-Liste erreicht
 
 Depends on: S-1
 Kind: spike
@@ -57,7 +58,7 @@ Refs: D-2, D-3
 
 ### S-3 Taint-Experimente
 
-Fragen, die nur das Spiel beantwortet. `/fp probe` bekommt dafür Unterbefehle, je einen pro Experiment. Jede Probe läuft dreimal mit `/console taintLog 1`, danach liest der Schritt `Logs/taint.log`.
+Fragen, die nur das Spiel beantwortet. `/fp probe` bekommt dafür Unterbefehle, je einen pro Experiment. Jede Probe läuft einmal nach einem `/reload`; blockierte Aktionen schreibt ForeverPad über `ADDON_ACTION_BLOCKED` und `ADDON_ACTION_FORBIDDEN` ins eigene Log. Nur wenn ein Ergebnis unklar ist, läuft die Probe noch einmal.
 
 - [ ] Forevers echter Cursor auf dem Baganator-Fenster: öffnen, bedienen, schließen, danach ein Kampf; blockierte Aktionen ja oder nein
 - [ ] Einstellungsfenster (`Settings.OpenToCategory`), `AddonCompartmentFunc` und Minikarten-Knopf `OnClick` aus ForeverPad-Code geöffnet: blockiert danach Forevers Fensterwechsel oder Select

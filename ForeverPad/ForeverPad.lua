@@ -21,12 +21,18 @@ end
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")
-events:SetScript("OnEvent", function(_, event, name)
+-- Logged always: these say whether taint blocked an action, with the guilty addon.
+events:RegisterEvent("ADDON_ACTION_BLOCKED")
+events:RegisterEvent("ADDON_ACTION_FORBIDDEN")
+events:SetScript("OnEvent", function(_, event, name, func)
     if event == "ADDON_LOADED" and name == addonName then
         ForeverPadDB = ForeverPadDB or {}
         ForeverPadDB.probe = ForeverPadDB.probe or {}
     elseif event == "PLAYER_LOGIN" then
+        FP.Log("login")
         FP.Print("geladen.")
+    elseif event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN" then
+        FP.Log(event .. " addon=" .. tostring(name) .. " func=" .. tostring(func))
     end
 end)
 

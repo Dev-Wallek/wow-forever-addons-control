@@ -92,14 +92,31 @@ function P.clear()
     FP.Print("Log geleert.")
 end
 
----------------------------------------------------------------------------
--- S-3 taint experiments, one subcommand each. Each may taint the game's
--- state until /reload; that is what they measure.
----------------------------------------------------------------------------
 local function Done(name, text)
     FP.Log(name .. ": " .. text)
     FP.Print("Sonde " .. name .. ": " .. text)
 end
+
+-- arg: global frame name; logs it and its parent chain.
+function P.frame(arg)
+    local frame = arg and _G[arg]
+    if type(frame) ~= "table" or not frame.GetParent then return Done("frame", "no frame " .. Str(arg)) end
+    while frame do
+        local ok, info = pcall(function()
+            return Name(frame) .. " shown=" .. Str(frame:IsShown()) .. " visible=" .. Str(frame:IsVisible())
+                .. " alpha=" .. Str(frame:GetAlpha()) .. " effAlpha=" .. Str(frame:GetEffectiveAlpha())
+                .. " strata=" .. Str(frame:GetFrameStrata()) .. " mouse=" .. Str(frame:IsMouseEnabled())
+        end)
+        Done("frame", ok and info or Str(info))
+        frame = frame:GetParent()
+    end
+end
+
+---------------------------------------------------------------------------
+-- S-3 taint experiments, one subcommand each. Each may taint the game's
+-- state until /reload; that is what they measure. Blocked actions land in the
+-- log through ForeverPad.lua's ADDON_ACTION_* handler.
+---------------------------------------------------------------------------
 
 local function Keys(map)
     local keys = {}
