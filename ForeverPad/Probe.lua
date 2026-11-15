@@ -260,25 +260,6 @@ function P.ldb(arg)
     Done("ldb", arg .. " OnClick on " .. Name(frame) .. " ok=" .. Str(ok) .. " err=" .. Str(err))
 end
 
-local bagsOn, bagsHooked = false, false
-
--- Toggles closing the game's bags that the gamepad radial opens (unseen
--- while Baganator hides them). Hooks OpenBackpack, the global the radial's
--- path reaches; a hook on ToggleBackpack_Combined does not fire for the radial
--- (measured), so the radial likely holds its own reference to that function.
-function P.bags()
-    bagsOn = not bagsOn
-    if bagsOn and not bagsHooked then
-        bagsHooked = true
-        hooksecurefunc("OpenBackpack", function()
-            if not bagsOn then return end
-            local closed = FP.CloseHiddenBags()
-            FP.Log("bags: OpenBackpack ran, closed={" .. table.concat(closed, ",") .. "}\n" .. debugstack(2, 6, 0))
-        end)
-    end
-    Done("bags", "closing " .. (bagsOn and "on" or "off"))
-end
-
 local PAD1_SECONDS = 10
 local padOwner = CreateFrame("Frame")
 local padTarget = CreateFrame("Button", "ForeverPadProbePad1", UIParent)
@@ -355,24 +336,6 @@ loginCheck:SetScript("OnEvent", function()
     end
     FP.Log("addons: after reload " .. count .. " compared, changed={" .. table.concat(changed, ",") .. "}")
 end)
-
--- Logs the command list's entries (S-10), one line per group.
-function P.commands()
-    local groups, hidden = FP.Commands()
-    local count = 0
-    for _, group in ipairs(groups) do
-        local parts = {}
-        for i, entry in ipairs(group.entries) do
-            local text = entry.kind .. " " .. Str(entry.text)
-            if entry.aliases and #entry.aliases > 1 then text = text .. " (" .. table.concat(entry.aliases, ",") .. ")" end
-            if entry.kind == "settings" then text = text .. " id=" .. Str(entry.id) .. (entry.openable and "" or " not openable") end
-            parts[i] = text
-        end
-        count = count + #parts
-        FP.Log("commands: " .. group.title .. ": " .. table.concat(parts, "; "))
-    end
-    Done("commands", #groups .. " groups, " .. count .. " entries, hidden library commands={" .. table.concat(hidden, ",") .. "}")
-end
 
 local MACRO_LINES = 30
 

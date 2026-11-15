@@ -87,7 +87,6 @@ Das Taint-Log des Spiels ist nicht nötig; blockierte Aktionen stehen im Forever
 | `/fp probe settings [Name]` | – | Öffnet eine Kategorie, wie sie im AddOns-Reiter der Einstellungen heißt (Vorgabe `KeepOrSell`), über den Weg von ForeverCore. Bei unbekanntem Namen nennt das Log alle Kategorien, bei einer ID aus Text die Zahlenfelder der Kategorie. |
 | `/fp probe compartment [Addon]` | – | Ruft die `AddonCompartmentFunc` des Addons auf (Vorgabe `Baganator`; auch `RareScanner`, `SkillUpForever`, `Leatrix_Plus`). |
 | `/fp probe ldb [Name]` | – | Ruft `OnClick` des LibDataBroker-Starters auf, mit seinem Minikarten-Knopf als Anker, sonst einem Rahmen von ForeverPad. Ohne Name listet das Log alle Starter. |
-| `/fp probe bags` | Baganator an | Schaltet um: Nach jedem `OpenBackpack` (Radialmenü „Taschen“) schließt ForeverPad die unsichtbaren Spieltaschen und schreibt den Aufruf-Stack ins Log. Danach Esc und Kampf. |
 | `/fp probe pad1` | Baganator-Taschen offen | Legt A für 10 Sekunden ohne Priorität auf einen Knopf von ForeverPad und liest jeden Frame, was auf A liegt. In der Zeit A im Baganator-Fenster drücken. |
 | `/fp probe addons` | – | Zeigt oben den Knopf „FP: Speichern + neu laden“. Addon-Liste öffnen, ein Addon umschalten, Knopf anklicken. Nach dem Neuladen steht im Log, ob sich ein Zustand geändert hat (`changed={}` heißt: alles gespeichert). Die Änderung danach wieder zurückstellen. |
 | `/fp probe macro` | – | Zeigt den Knopf „FP: Makro“ mit 30 `/run`-Zeilen, zusammen über 1700 Zeichen. Anklicken; jede gelaufene Zeile steht im Log. Fragt das Spiel, ob Skripte erlaubt sind, mit Ja bestätigen. |
@@ -98,4 +97,4 @@ Ergebnisse gehen danach hier ein, je Experiment: blockiert ja oder nein, mit der
 
 ## S-10: Befehlsliste
 
-`/fp probe commands`, dann `/reload`. Das Log hat je Addon eine Zeile `commands: <Titel>: <Art> <Text>; …` (Arten `slash`, `settings` mit ID und „not openable“ bei Text-ID, `compartment`, `ldb`) und am Ende die Zahl der Gruppen und Einträge mit den ausgeblendeten Bibliotheks-Befehlen.
+Die Befehlsliste sammelt ImprovedForevers Addons-Modul: `/if addons dump`, dann `/reload`, schreibt sie nach `ImprovedForeverDB.addonsLog`, je Addon eine Zeile `<Titel>: <Art> <Text>; …` (Arten `slash`, `settings` mit ID und „not openable“ bei Text-ID, `compartment`, `ldb`) und am Ende die ausgeblendeten Bibliotheks-Befehle.
