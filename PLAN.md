@@ -108,6 +108,8 @@ Refs: D-8
 
 ### S-6 Baganator-Fenster im L2/R2-Wechsel
 
+Wartet auf die Entscheidung, ob ForeverPad ein Modul von ImprovedForever wird und dann dessen `IF.Focus` nutzt.
+
 Depends on: S-4, S-5
 Refs: D-2, D-3, D-6, D-7, D-8
 
