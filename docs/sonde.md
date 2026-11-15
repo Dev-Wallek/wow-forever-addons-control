@@ -58,6 +58,17 @@ Das Log hat eine `state`-Zeile bei jeder Änderung von Fokus-Rahmen, `shownFrame
 | `bags` | Der Weg ist `GamepadRadial.lua:619` → `ToggleBackpack_Combined` (`ContainerFrame.lua:176`) → `OpenBackpack`. ForeverPad schloss `ContainerFrameCombinedBags`; danach Esc und Kampf ohne Blockade |
 | `settings` | `Settings.OpenToCategory` will eine Zahl; Baganator setzt seine Kategorie-ID auf den Namen. ForeverCore öffnet Einstellungen über `securecallfunction(C_SettingsUtil.OpenSettingsPanel, id)`, weil der Lua-Weg blockiert; die Sonde macht es jetzt genauso |
 
+## S-3: Ergebnisse, Lauf 3
+
+| Experiment | Ergebnis |
+|---|---|
+| `compartment Baganator` | Öffnet „Baganator anpassen“, keine Blockade |
+| `compartment SkillUpForever` | Öffnet seine Einstellungsseite (über ForeverCores sicheren Weg), keine Blockade |
+| `ldb Spoken` | Öffnet die Einstellungen, aber „Interface-Aktion fehlgeschlagen“: Spokens `OnClick` ruft `Settings.OpenToCategory`, und dessen Fokus-Code (`SettingsPanel` → `SmartNavigation:SelectButton`/`LeaveFocusGroup`) läuft unter ForeverPads Aufruf |
+| `settings Baganator` | Kategorie-ID ist der Text `Baganator`, keine Zahl (`order=13`, `categorySet=2`) |
+| `settings` (KeepOrSell) | KeepOrSell steht nicht in der Liste der Einstellungsseiten |
+| Begleiter-Menü | `GamepadPetActionFlyout` öffnet mit LB+LT immer an `CENTER` → `UIParent:BOTTOMLEFT` 928,55, mit und ohne Immersion; Immersions Leiste liegt dort darüber |
+
 Im Chat stand einmal "Interface-Aktion auf Grund eines Addons fehlgeschlagen", ohne `ADDON_ACTION_*`-Zeile im Log. ForeverPad hängt sich jetzt zusätzlich an die Funktion, die diese Zeile ausgibt, und schreibt den Aufruf-Stack ins Log.
 
 ## S-3: Taint-Experimente

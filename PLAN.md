@@ -11,16 +11,16 @@ Forevers eigener Quellcode (Blizzard_Gamepad, FrameControlsManager, AddonList) l
 - D-1: Name `ForeverPad`.
 - D-2: Fensterwechsel nach dem Verfahren von ImprovedForever: ForeverPad ruft Forevers Fenster-Manager (`GamepadMode.FrameControlsManager`) nie auf, weder `FrameShown` noch `AddManagedFrame` noch Focus-Funktionen, weil das die Controller-Steuerung blockiert (Taint). Es beobachtet den Manager, fängt L2/R2 nur ab, solange ein ForeverPad-Fenster den Controller hat, und erkennt die Rückkehr an Fokuswechseln des Managers.
 - D-3: L2/R2 ist immer Fensterwechsel. L1/R1 gehört dem Fenster (Tabs). ForeverPad belegt L1/R1 nie.
-- D-4: Cursor: nachgebauter Cursor im Aussehen von Forevers Cursor (Atlas, Farbe, Größe, Animation vom echten abgelesen). Forevers echter Cursor wird einmal getestet und nur genommen, wenn die Taint-Aufzeichnung sauber bleibt.
+- D-4: Cursor: nachgebauter Cursor im Aussehen von Forevers Cursor (Atlas, Farbe, Größe, Animation vom echten abgelesen). Forevers echter Cursor ist tabu: `SmartNavigation:SelectButton` aus Addon-Code blockiert (S-3).
 - D-5: Der Cursor ist ein allgemeiner Fenster-Navigator: Buttons, Checkboxen, Regler, Eingabefelder, Item-Plätze, in jedem Fenster. Baganator ist der erste Nutzer. Eingabefelder bekommen nur den Fokus, getippt wird mit der Steam-Tastatur.
 - D-6: Baganator-Fenster im Wechsel: Taschen, Bank (mit Bank-Tabs), Gildenbank, jedes ein eigener Platz, sortiert nach Bildschirmposition.
 - D-7: Eigener Code, kein Code aus ImprovedForever oder CF; nur das Prinzip "beobachten, nicht steuern" ist übernommen.
-- D-8: Verträglichkeit: Tasten nur, solange ein ForeverPad-Fenster aktiv ist und kein Kampf läuft; nie Tasten zurückholen, die ein anderes Addon belegt.
-- D-9: Befehlsliste automatisch aus vier Quellen, gruppiert nach Addon, Bibliotheks-Befehle ausgeblendet. Slash-Befehle: ForeverPad findet das Addon hinter einem `SLASH_*`-Eintrag mit `issecurevariable`; Befehle über AceConsole ordnet es über `LibStub("AceConsole-3.0").commands` zu, weil dort sonst das Addon mit der geladenen Bibliothekskopie erscheint. Einstellungsfenster des Spiels (`Settings`). Addon-Fach über das TOC-Feld `AddonCompartmentFunc` (das Addon-Fach selbst gibt es auf Forever womöglich nicht). Minikarten-Knöpfe über `LibDataBroker`, `OnClick` mit einem echten Anker-Rahmen.
+- D-8: Verträglichkeit: Tasten nur, solange ein ForeverPad-Fenster aktiv ist und kein Kampf läuft; nie Tasten zurückholen, die ein anderes Addon belegt. Solange sein Fenster aktiv ist, belegt ForeverPad seine Tasten mit Vorrang (Override-Binding mit Priorität), weil Forevers eigene Belegung sonst oben bleibt (S-3); beim Verlassen gibt es sie sofort frei.
+- D-9: Befehlsliste automatisch aus vier Quellen, gruppiert nach Addon, Bibliotheks-Befehle ausgeblendet. Slash-Befehle: ForeverPad findet das Addon hinter einem `SLASH_*`-Eintrag mit `issecurevariable`; Befehle über AceConsole ordnet es über `LibStub("AceConsole-3.0").commands` zu, weil dort sonst das Addon mit der geladenen Bibliothekskopie erscheint. Einstellungsfenster des Spiels (`Settings`). Addon-Fach über das TOC-Feld `AddonCompartmentFunc` (das Addon-Fach selbst gibt es auf Forever womöglich nicht). Minikarten-Knöpfe über `LibDataBroker`, `OnClick` mit einem echten Anker-Rahmen. Reihenfolge beim Öffnen eines Addons: zuerst seine `AddonCompartmentFunc` (Baganator, SkillUpForever: ohne Blockade), dann seine Einstellungsseite über `securecallfunction(C_SettingsUtil.OpenSettingsPanel, id)` wie ForeverCore (nur bei Zahlen-ID; Seiten mit Text-ID wie Baganators öffnet ForeverPad nicht direkt), zuletzt `OnClick` des Minikarten-Knopfs: Spokens Knopf läuft über `Settings.OpenToCategory` und löst „Interface-Aktion fehlgeschlagen“ aus.
 - D-10: Slash-Befehle laufen über einen geschützten Makro-Button, wie getippt.
 - D-11: Keine Unterbefehl-Suche (kein Scanner, keine Hilfe-Auswertung). AceConfig-Addons öffnet die Liste direkt in ihrem AceConfig-Dialog; den bedient der Navigator (S-17).
 - D-12: Die Befehlsliste schließt bei Kampfbeginn und öffnet nicht im Kampf, mit Hinweis. Das gilt auch für den Makro-Button, dessen Text und Belegung im Kampf gesperrt sind.
-- D-13: Eigene Befehle: Name und Text über die Steam-Tastatur, "Als Vorlage" aus jedem Eintrag, mehrere Zeilen, für alle Charaktere gespeichert, eigene Gruppe "Eigene". Die Längengrenze steht fest, sobald S-3 den Makro-Button gemessen hat.
+- D-13: Eigene Befehle: Name und Text über die Steam-Tastatur, "Als Vorlage" aus jedem Eintrag, mehrere Zeilen, für alle Charaktere gespeichert, eigene Gruppe "Eigene". Höchstens 255 Zeichen: Mehr führt der Makro-Button nicht aus (S-3).
 - D-14: Die Befehlsliste öffnet über einen eigenen Eintrag in den Tastenbelegungen und über `/fp`.
 - D-15: Die Liste hat in der Gruppe "Spiel" den Eintrag "Addons speichern und neu laden" (`C_AddOns.SaveAddOns()`, dann `ReloadUI()`). Er liegt über der offenen Addon-Liste, ohne sie zu schließen, und belegt keine Taste in ihrem Fenster.
 - D-16: Muster statt Einzelfälle: Fenster mit Esc (`UISpecialFrames`), Einstellungsfenster des Spiels, AceConfig-Dialoge, Ausklapp- und Rechtsklick-Menüs.
@@ -61,12 +61,12 @@ Refs: D-2, D-3
 Fragen, die nur das Spiel beantwortet. `/fp probe` bekommt dafür Unterbefehle, je einen pro Experiment. Jede Probe läuft einmal nach einem `/reload`; blockierte Aktionen schreibt ForeverPad über `ADDON_ACTION_BLOCKED` und `ADDON_ACTION_FORBIDDEN` ins eigene Log. Nur wenn ein Ergebnis unklar ist, läuft die Probe noch einmal.
 
 - [x] Forevers echter Cursor auf dem Baganator-Fenster: öffnen, bedienen, schließen, danach ein Kampf; blockierte Aktionen ja oder nein
-- [ ] Einstellungsfenster (`Settings.OpenToCategory`), `AddonCompartmentFunc` und Minikarten-Knopf `OnClick` aus ForeverPad-Code geöffnet: blockiert danach Forevers Fensterwechsel oder Select
+- [x] Einstellungsfenster (`Settings.OpenToCategory`), `AddonCompartmentFunc` und Minikarten-Knopf `OnClick` aus ForeverPad-Code geöffnet: blockiert danach Forevers Fensterwechsel oder Select (Fach: nein; Minikarten-Knopf von Spoken: ja; Einstellungsseite per Zahlen-ID: prüft S-11 im Spiel)
 - [x] Unsichtbare Spieltasche aus einem `hooksecurefunc` auf `OpenBackpack` geschlossen (ein Hook auf `ToggleBackpack_Combined` feuert beim Radialmenü nicht), danach Esc und ein Kampf: blockierte Aktionen ja oder nein
 - [x] A ohne Priorität per Override-Binding auf einen Baganator-Item-Button gelegt, solange das Fenster offen ist; die Sonde liest jeden Frame `GetBindingAction("PAD1", true)`: bleibt die Belegung, oder setzt Forever seine wieder darüber
 - [x] `/fp probe addons`: `C_AddOns.SaveAddOns()` und `ReloadUI()` aus der Liste heraus bei offener Addon-Liste; die Änderung bleibt nach dem Neuladen erhalten
 - [x] Makro-Button mit einem Text über 255 Zeichen: läuft er ganz (nein, nach 255 Zeichen ist Schluss)
-- [ ] Ergebnisse in `docs/sonde.md`
+- [x] Ergebnisse in `docs/sonde.md`
 
 Depends on: S-1
 Kind: spike
@@ -74,12 +74,12 @@ Refs: D-4, D-8, D-9, D-13, D-15
 
 ### S-4 Entscheidung nach den Messungen
 
-- [ ] Cursor: echt oder nachgebaut (D-4)
-- [ ] Wie A/X die Item-Buttons erreichen, falls Forever die Belegung überschreibt (D-8)
-- [ ] Wie ForeverPad Einstellungsfenster, Addon-Fach und Minikarten-Knöpfe öffnet, falls S-3 Blockaden zeigt (D-9)
-- [ ] Längengrenze für eigene Befehle (D-13)
-- [ ] Ob das Problem mit `ToggleBackpack_Combined` als Issue an Baganator geht
-- [ ] Betroffene Entscheidungen oben aktualisiert
+- [x] Cursor: echt oder nachgebaut (D-4): nachgebaut
+- [x] Wie A/X die Item-Buttons erreichen, falls Forever die Belegung überschreibt (D-8): Vorrang, solange ForeverPads Fenster aktiv ist
+- [x] Wie ForeverPad Einstellungsfenster, Addon-Fach und Minikarten-Knöpfe öffnet, falls S-3 Blockaden zeigt (D-9): Fach, dann Einstellungsseite per Zahlen-ID, dann Minikarten-Knopf
+- [x] Längengrenze für eigene Befehle (D-13): 255
+- [x] Ob das Problem mit `ToggleBackpack_Combined` als Issue an Baganator geht: nein, das Radialmenü gibt es nur in Forever
+- [x] Betroffene Entscheidungen oben aktualisiert
 
 Depends on: S-2, S-3
 Kind: decision
