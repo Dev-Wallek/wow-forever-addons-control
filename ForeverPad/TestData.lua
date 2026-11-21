@@ -60,7 +60,7 @@ FP.TESTS = {
     { id = 91, section = "Wheel „Cancel buffs“ (S-72)", prep = "",
       text = "Im Kampf: Gestalt bzw. Verstohlenheit (oder einen anderen Buff, der vor dem Kampf da war) über das Wheel abbrechen, je dreimal: kein ADDON_ACTION_BLOCKED. Ein im Kampf neu erhaltener Buff erscheint nach dem Kampf im Wheel.", combat = {  } },
     { id = 92, section = "Eckige Minikarte (S-73)", prep = "",
-      text = "/console taintLog 1, Minimap-Tab → „Look“ → „Square minimap“ an: Karte eckig, kein runder Rahmen oder Kompassring mehr, Addon-Knöpfe (Titan, BagSync) am Rand; Spiel-Option „Minikarte drehen“ an und aus: bleibt eckig. Wieder aus: rund wie vorher, ohne /reload. Nach /reload mit „an“: gleich eckig.", combat = {  } },
+      text = "/console taintLog 1, Minimap-Tab → „Look“ → „Square minimap“ an: Karte eckig, kein runder Rahmen oder Kompassring mehr, kein schraffierter weißer Kreis (Quest-Gebiet) auf der Karte, beim Ausschalten kommt der Rand eines Quest-Gebiets wieder, Addon-Knöpfe (Titan, BagSync) am Rand; Spiel-Option „Minikarte drehen“ an und aus: bleibt eckig. Wieder aus: rund wie vorher, ohne /reload. Nach /reload mit „an“: gleich eckig.", combat = {  } },
     { id = 93, section = "Eckige Minikarte (S-73)", prep = "",
       text = "Mit eckiger Karte: Zoomen, Klick auf die Karte, Tracking-Menü aus dem Radialmenü, Charakter öffnen und mit B schließen, ein Kampf; je dreimal. Dann /console taintLog 0, /reload: taint.log nennt ImprovedForever_Minimap nicht, kein ADDON_ACTION_BLOCKED. Ich trage das Ergebnis in docs/taint.md ein.", combat = {  } },
     { id = 72, section = "Fenster anderer Addons (S-32)", prep = "",
