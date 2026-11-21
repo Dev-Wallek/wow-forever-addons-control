@@ -45,6 +45,10 @@ end)
 SLASH_FOREVERPAD1 = "/fp"
 SlashCmdList.FOREVERPAD = function(msg)
     local command, name, arg = strsplit(" ", strtrim(msg), 3)
+    if command == "tests" then
+        FP.ToggleTests()
+        return
+    end
     local probe = command == "probe" and FP.probes[(name or ""):lower()]
     if probe then
         probe(arg)
@@ -53,5 +57,5 @@ SlashCmdList.FOREVERPAD = function(msg)
     local names = {}
     for key in pairs(FP.probes) do names[#names + 1] = key end
     table.sort(names)
-    FP.Print("/fp probe " .. table.concat(names, " | "))
+    FP.Print("/fp tests | /fp probe " .. table.concat(names, " | "))
 end

@@ -6,6 +6,7 @@ Sonden-Addon für WoW Forever (WoW-Variante mit eigener Controller-UI): misst im
 
 - `ForeverPad/` ist das Addon: `ForeverPad.toc`, `ForeverPad.lua` (SavedVariables `ForeverPadDB`, Chat-Ausgabe, Log, `/fp`), `Probe.lua` (Sonden, nur per `/fp probe <name>`). Taschen über das Radialmenü und die Befehlsliste liegen in ImprovedForevers Modulen Baganator und Addons.
 - `docs/sonde.md`: wie die Sonden laufen und wohin ihre Ergebnisse gehen.
+- Test-Fenster `/fp tests` (`ForeverPad/Tests.lua`, Prüfungen in `TestChecks.lua`): `docs/tests.md`. `ForeverPad/TestData.lua` erzeugt `python3 tools/tests_to_lua.py` aus `ImprovedForever/plans/tests.md`, nie von Hand ändern; Ergebnisse liest `luajit tools/test_results.lua`. Nach jeder Änderung an `tests.md` den Generator laufen lassen.
 - `wow_addons` ist ein Link auf den AddOns-Ordner des Spiels: nur lesen, nie committen. Die installierten Addons dort (Baganator, BaganatorGamepad, KeepOrSell, Titan …) sind Referenz für die echte API dieses Clients; Blizzards Quellcode liegt nicht auf dem Rechner.
 - Die Sandbox schreibt nicht in den AddOns-Ordner. Der Nutzer verlinkt `ForeverPad/` einmal von Hand dorthin.
 
