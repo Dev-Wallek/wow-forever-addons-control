@@ -12,6 +12,8 @@ Sonden-Addon für WoW Forever (WoW-Variante mit eigener Controller-UI): misst im
 
 ## Regeln
 
+- Im Arbeitsbaum von `ImprovedForever/` nie einen anderen Branch auschecken: das Spiel lädt die Module per Link von dort, ein `/reload` in der Zwischenzeit lädt den falschen Stand. Arbeit an anderen Branches in einem Klon im Scratchpad, zurück per `git fetch`.
+
 - Forevers Fenster-Manager `GamepadMode.FrameControlsManager` nie aufrufen (`FrameShown`, `AddManagedFrame`, `Focus*`, `ShowUIPanel` über ihn) und nie in seine Tabellen schreiben: das blockiert die Controller-Steuerung (Taint). Nur lesen (`shownFrames`, `focusedFrame`, `isUIFocused`) und `hooksecurefunc`/`HookScript`.
 - Code, der tainten kann, läuft nur auf eine Handlung des Nutzers (Befehl, Tastendruck, ein per `hooksecurefunc` beobachteter Aufruf des Spiels), nie beim Laden; Hooks dürfen beim Login gesetzt werden. Was davon im Spiel blockiert, steht in `docs/sonde.md`.
 - Der Spielclient ist deutsch: Rahmen nur am Namen erkennen, nie an Beschriftungen.
