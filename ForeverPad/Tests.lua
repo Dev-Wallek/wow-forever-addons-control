@@ -1,16 +1,17 @@
 -- /fp tests: the in-game tests (TestData.lua, made from the test list by
 -- tools/tests_to_lua.py) one at a time, like quests. Start runs one: its
 -- checks (TestChecks.lua) are asked once a second, a blocked action is kept
--- with the addon the game blames and a screenshot. Passed / failed / skipped
--- go to ForeverPadDB.tests[id]; tools/test_results.lua lists them. The window
--- is in UISpecialFrames, so Escape closes it and Improved Forever's handling
--- of other addons' windows gives it the controller.
+-- with the addon the game blames. Passed / failed / skipped go to
+-- ForeverPadDB.tests[id], with a screenshot for passed and failed;
+-- tools/test_results.lua lists them. Escape closes the window (UISpecialFrames).
+-- The pad, while it's open: A start, X passed, Y failed, RB skip, LB
+-- screenshot, D-pad left / right the test before / after, up / down
+-- scroll, B close.
 local _, FP = ...
 
 local READY = "|TInterface\\RaidFrame\\ReadyCheck-Ready:14|t "
 local WAITING = "|TInterface\\RaidFrame\\ReadyCheck-Waiting:14|t "
 local STATE_TEXT = { pass = "|cff33ff33bestanden|r", fail = "|cffff3333nicht bestanden|r", skip = "übersprungen" }
-local SHOT_GAP = 5   -- seconds between screenshots of blocked actions
 
 local index = 1
 local run            -- the test under way: { id, printed, met, blocked, shots, started }
@@ -39,14 +40,17 @@ end
 ---------------------------------------------------------------------------
 -- Screenshots: the window and banner hidden for the shot
 ---------------------------------------------------------------------------
-local shotPending, lastBlockShot = nil, 0
+local shotPending = nil
+local ShotDone
 
-local function Shot(reason)
+-- Only from a press (a click, a pad button): the game takes a screenshot
+-- only in a hardware event's call. into: the list its line goes to
+local function Shot(reason, into)
     if shotPending then return end
-    shotPending = { reason = reason, reopen = win and win:IsShown() }
+    shotPending = { reason = reason, reopen = win and win:IsShown(), into = into }
     if win then win:Hide() end
     banner:Hide()
-    C_Timer.After(0.1, Screenshot)
+    Screenshot()
     -- (no SCREENSHOT_* event: the window comes back anyway)
     local pending = shotPending
     C_Timer.After(5, function()
@@ -54,12 +58,12 @@ local function Shot(reason)
     end)
 end
 
-local function ShotDone(ok)
+function ShotDone(ok)
     local pending = shotPending
     shotPending = nil
     if not pending then return end
     local entry = date("%Y-%m-%d %H:%M:%S") .. " " .. pending.reason .. (ok and "" or " (failed)")
-    if run then run.shots[#run.shots + 1] = entry end
+    if pending.into then pending.into[#pending.into + 1] = entry end
     FP.Log("test shot " .. entry)
     if pending.reopen then win:Show() end
     FP.RefreshTests()
@@ -112,7 +116,10 @@ function FP.FinishTest(state, how)
     Results()[test.id] = result
     FP.Log("test " .. test.id .. " " .. state)
     FP.Print("Test " .. test.id .. ": " .. STATE_TEXT[state] .. ".")
-    if state ~= "skip" then Shot(state) end
+    if state ~= "skip" then
+        result.shots = result.shots or {}
+        Shot(state, result.shots)
+    end
     if run and run.id == test.id then
         run, ForeverPadDB.testRun = nil, nil
         if ticker then ticker:Cancel(); ticker = nil end
@@ -126,10 +133,6 @@ local function Blocked(event, addon, func)
     if not run then return end
     local line = date("%H:%M:%S") .. " " .. event .. " " .. tostring(addon) .. " " .. tostring(func)
     run.blocked[#run.blocked + 1] = line
-    if GetTime() - lastBlockShot > SHOT_GAP then
-        lastBlockShot = GetTime()
-        Shot("blocked")
-    end
     FP.RefreshTests()
 end
 
@@ -238,17 +241,41 @@ local function Build()
         index = (index - 1 + step) % #FP.TESTS + 1
         FP.RefreshTests()
     end
+    local actions = {
+        PADDLEFT = function() Move(-1) end,
+        PADDRIGHT = function() Move(1) end,
+        PAD1 = function() FP.StartTest() end,
+        PADLSHOULDER = function() Shot("manual", run and run.shots) end,
+        PAD3 = function() FP.FinishTest("pass") end,
+        PAD4 = function() FP.FinishTest("fail") end,
+        PADRSHOULDER = function() FP.FinishTest("skip") end,
+        PAD2 = function() win:Hide() end,
+        PADDUP = function() scroll:SetVerticalScroll(math.max(0, scroll:GetVerticalScroll() - 40)) end,
+        PADDDOWN = function()
+            scroll:SetVerticalScroll(math.min(scroll:GetVerticalScrollRange(), scroll:GetVerticalScroll() + 40))
+        end,
+    }
     local row1 = {
-        Button(win, "<", 36, function() Move(-1) end),
-        Button(win, "Start", 110, function() FP.StartTest() end),
-        Button(win, "Screenshot", 110, function() Shot("manual") end),
-        Button(win, ">", 36, function() Move(1) end),
+        Button(win, "<", 56, actions.PADDLEFT),
+        Button(win, "Start (A)", 110, actions.PAD1),
+        Button(win, "Screenshot (LB)", 130, actions.PADLSHOULDER),
+        Button(win, ">", 56, actions.PADDRIGHT),
     }
     local row2 = {
-        Button(win, "Bestanden", 150, function() FP.FinishTest("pass") end),
-        Button(win, "Nicht bestanden", 150, function() FP.FinishTest("fail") end),
-        Button(win, "Überspringen", 150, function() FP.FinishTest("skip") end),
+        Button(win, "Bestanden (X)", 150, actions.PAD3),
+        Button(win, "Nicht bestanden (Y)", 150, actions.PAD4),
+        Button(win, "Überspringen (RB)", 150, actions.PADRSHOULDER),
     }
+    -- (the pad's presses while it's open; never switched in a fight)
+    win:SetScript("OnGamePadButtonDown", function(_, button)
+        if actions[button] then actions[button]() end
+    end)
+    win:EnableGamePadButton(false)
+    local function Pad(on)
+        if not InCombatLockdown() then win:EnableGamePadButton(on) end
+    end
+    win:HookScript("OnShow", function() Pad(true) end)
+    win:HookScript("OnHide", function() Pad(false) end)
     win.start = row1[2]
     for i, b in ipairs(row1) do
         b:SetPoint("BOTTOMLEFT", row1[i - 1] or win, row1[i - 1] and "BOTTOMRIGHT" or "BOTTOMLEFT",
