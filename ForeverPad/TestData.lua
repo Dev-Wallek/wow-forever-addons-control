@@ -76,7 +76,7 @@ FP.TESTS = {
     { id = 102, section = "Bags & Bank (S-82 bis S-85)", prep = "",
       text = "Mit dem Pad: D-Pad über die Plätze (hoch/runter springt über Taschen-Überschriften in die richtige Spalte), der Tooltip des Spiels steht am gewählten Platz, L1/R1 Taschen/Bank, Y Charakter wählen, R3 öffnet das Wiki, B schließt. Mit der Maus: Tooltip, Mausrad, Klick aufs Porträt, mittlere Maustaste aufs Item.", combat = {  } },
     { id = 105, section = "Bags & Bank (S-82 bis S-85)", prep = "",
-      text = "Bags & Bank offen, ohne anderes Fenster: Select: Glow und Legende weg, die Figur läuft mit dem Pad; Select noch einmal: das Fenster hat das Pad wieder, ohne dass das Spiel etwas meldet. Mit dem Charakterfenster daneben: Select gibt das Pad dorthin, L2/R2 zurück. Taschen des Spiels öffnen: links daneben ein Taschen-Knopf, Klick öffnet Bags & Bank (S-96).", combat = {  } },
+      text = "Bags & Bank offen, ohne anderes Fenster: Select: Glow und Legende weg, die Figur läuft mit dem Pad; Select noch einmal: das Fenster hat das Pad wieder, ohne dass das Spiel etwas meldet. Mit dem Charakterfenster daneben: Select gibt das Pad dorthin, L2/R2 zurück. Taschen des Spiels öffnen: links daneben ein Taschen-Knopf mit RB+LS darunter; Klick oder R1 halten + L3 öffnet Bags & Bank, L3 allein sortiert weiter. Die Tastenleiste unter dem Fenster steht ganz auf dem Bildschirm (S-96).", combat = {  } },
     { id = 12, section = "Icons", prep = "",
       text = "Addon-Liste des Spiels: das Addons-Modul zeigt das Puzzleteil.", combat = {  } },
     { id = 14, section = "Addons-Modul", prep = "",
