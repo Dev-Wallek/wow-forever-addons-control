@@ -63,6 +63,8 @@ FP.TESTS = {
       text = "Einstellungen, Auction-Tab, „Clear this realm's prices“ (zweimal), Auktionshaus öffnen, Scan abwarten. Kaufen: Silberrute suchen: die Zeilen zeigen „58 × 3 39 each“ wie das Fenster des Spiels, „Hold to Buy“ den Preis eines Stücks; Silberrute steht nicht unter „Below vendor price“; Tooltip „Auction: lowest“ etwa 3 Silber (fix/auction-unit-price).", combat = {  } },
     { id = 104, section = "Auktionspreise und Schwellen (S-69, S-91)", prep = "Der Scan geht höchstens alle 15 Minuten, also zwischen den Punkten warten.",
       text = "Kaufen, Filter (L3) „Usable only“ an, z. B. Rüstung: nur Teile, die du tragen kannst, wie mit „Nur nutzbare“ im Fenster des Spiels; eine Qualität ankreuzen: nur diese (fix/auction-buy-filters).", combat = {  } },
+    { id = 106, section = "Auktionspreise und Schwellen (S-69, S-91)", prep = "Der Scan geht höchstens alle 15 Minuten, also zwischen den Punkten warten.",
+      text = "Nach drei Tagen mit Scans: Kaufen, linker Stick zweimal hoch von der ersten Kategorie: „Bargains“ zeigt Items mit grünem „-NN%“-Abzeichen, die größte Ersparnis oben (oder „Nothing well under its usual price“); Auction-Tab „Bargains at“ auf 20 %: mehr Einträge (S-97).", combat = {  } },
     { id = 99, section = "Auktionspreise und Schwellen (S-69, S-91)", prep = "Der Scan geht höchstens alle 15 Minuten, also zwischen den Punkten warten.",
       text = "Tooltip eines Stapels in der Tasche (z. B. 12 Leinenstoff): „Auction: usually ×12“ und „lowest ×12“ zeigen den ganzen Stapel, dahinter in Klammern grau ein einzelnes; ein einzelnes Item: nur der eine Preis, kein „×“.", combat = {  } },
     { id = 97, section = "Info-Leiste (S-92 bis S-94)", prep = "",
