@@ -13,10 +13,6 @@ local function On(name)
     return { label = name .. " an", met = function() return Loaded(name) end }
 end
 
-local function Off(name)
-    return { label = name .. " aus", met = function() return not Loaded(name) end }
-end
-
 local TAINT_LOG = { label = "Taint-Log an (/console taintLog 1)", met = function() return GetCVar("taintLog") == "1" end }
 
 local function Printed(label, pattern)
@@ -45,18 +41,27 @@ local function Price(itemID)
 end
 
 local CHECKS = {
-    [86] = { Off("Auctionator"), SCAN_DONE },
-    [87] = { On("Auctionator"), SCAN_DONE },
-    [88] = {
-        auto = true,
+    [86] = {
+        SCAN_DONE,
         {
-            label = "Price gibt für ein Item mit Preis „improvedforever“",
+            label = "Price gibt für ein Item mit Preis drei Zahlen",
             met = function()
                 local itemID = PricedItem()
-                return itemID ~= nil and select(3, Price(itemID)) == "improvedforever"
+                local cheapest, _, days = Price(itemID or 1)
+                return itemID ~= nil and type(cheapest) == "number" and type(days) == "number"
             end,
         },
         { label = "Price gibt für ein unbekanntes Item nichts", met = function() return Price(1) == nil end },
+    },
+    [87] = {
+        {
+            label = "„Auction window“ aus",
+            met = function()
+                local auction = ImprovedForever and ImprovedForever.Auction
+                return auction ~= nil and auction.Settings().buy == false
+            end,
+        },
+        SCAN_DONE,
     },
     [69] = { TAINT_LOG },
     [72] = { On("BagSync") },
