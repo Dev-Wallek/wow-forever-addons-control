@@ -47,6 +47,11 @@ local function Shot(reason)
     if win then win:Hide() end
     banner:Hide()
     C_Timer.After(0.1, Screenshot)
+    -- (no SCREENSHOT_* event: the window comes back anyway)
+    local pending = shotPending
+    C_Timer.After(5, function()
+        if shotPending == pending then ShotDone(false) end
+    end)
 end
 
 local function ShotDone(ok)
@@ -86,6 +91,8 @@ local ticker
 function FP.StartTest()
     local test = Current()
     run = { id = test.id, printed = {}, met = {}, blocked = {}, shots = {}, started = date("%Y-%m-%d %H:%M:%S") }
+    -- (saved, so a /reload inside the test keeps it)
+    ForeverPadDB.testRun = run
     FP.Log("test start " .. test.id)
     if not ticker then ticker = C_Timer.NewTicker(1, Tick) end
     Tick()
@@ -106,8 +113,10 @@ function FP.FinishTest(state, how)
     FP.Log("test " .. test.id .. " " .. state)
     FP.Print("Test " .. test.id .. ": " .. STATE_TEXT[state] .. ".")
     if state ~= "skip" then Shot(state) end
-    run = nil
-    if ticker then ticker:Cancel(); ticker = nil end
+    if run and run.id == test.id then
+        run, ForeverPadDB.testRun = nil, nil
+        if ticker then ticker:Cancel(); ticker = nil end
+    end
     win.note:SetText("")
     index = NextOpen(index % #FP.TESTS + 1)
     FP.RefreshTests()
@@ -269,6 +278,10 @@ function FP.ToggleTests()
     if not win then
         Build()
         index = NextOpen(1)
+        -- (a run kept over /reload: its test)
+        for i, t in ipairs(FP.TESTS) do
+            if run and t.id == run.id then index = i end
+        end
     end
     win:SetShown(not win:IsShown())
 end
@@ -285,6 +298,8 @@ events:RegisterEvent("SCREENSHOT_SUCCEEDED")
 events:RegisterEvent("SCREENSHOT_FAILED")
 events:SetScript("OnEvent", function(_, event, addon, func)
     if event == "PLAYER_LOGIN" then
+        run = ForeverPadDB.testRun
+        if run then ticker = C_Timer.NewTicker(1, Tick) end
         local IF = rawget(_G, "ImprovedForever")
         if IF and IF.Print then
             hooksecurefunc(IF, "Print", function(msg)
