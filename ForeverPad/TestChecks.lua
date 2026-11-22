@@ -44,9 +44,6 @@ local function Price(itemID)
     if auction and auction.Price then return auction.Price(itemID) end
 end
 
-local XBAGS = { Off("Baganator"), Off("Syndicator"), Off("ImprovedForever_Baganator"), On("XBags"),
-    On("ImprovedForever_Junk"), TAINT_LOG }
-
 local CHECKS = {
     [86] = { Off("Auctionator"), SCAN_DONE },
     [87] = { On("Auctionator"), SCAN_DONE },
@@ -92,7 +89,6 @@ local CHECKS = {
     },
     [93] = { TAINT_LOG },
 }
-for id = 74, 80 do CHECKS[id] = XBAGS end
 
 function FP.TestChecks(id)
     return CHECKS[id] or {}
