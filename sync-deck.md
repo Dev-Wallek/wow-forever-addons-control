@@ -1,5 +1,7 @@
 # Sync PC ↔ Steam Deck mit git
 
+Zurückgestellt auf unbestimmte Zeit: zu aufwendig einzurichten und aktuell zu halten. Nicht eingerichtet.
+
 Ziel: Einstellungen und Daten der Addons (SavedVariables) sind auf beiden Geräten gleich. Das Spiel läuft nie auf beiden gleichzeitig.
 
 ## Was gesynct wird
