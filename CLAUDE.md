@@ -5,7 +5,7 @@ Arbeitsordner für Controller-Unterstützung in WoW Forever (WoW-Variante mit ei
 - `ImprovedForever/`: Fork von ImprovedForever; die Funktionen entstehen dort als Module.
 - `ForeverTestPad/`: Test-Addon (Sonden und Tests im Spiel), wird nicht ausgeliefert.
 - Pläne, Todos und Review-Befunde liegen in `ImprovedForever/plans/`, über `.git/info/exclude` von Git ausgeschlossen: nur lokal, in keinem Repo. Nur die Tests im Spiel liegen versioniert in `ForeverTestPad/tests/` (`tests.md`, `next-tests.md`).
-- `wow_addons` ist ein Link auf den AddOns-Ordner des Spiels: nur lesen, nie committen. Die installierten Addons dort sind Referenz für die echte API dieses Clients; Blizzards Quellcode liegt nicht auf dem Rechner.
+- `wow_addons` ist ein Link auf den AddOns-Ordner des Spiels: nur lesen, nie committen. Die installierten Addons dort sind Referenz für die echte API dieses Clients; Forevers UI-Quellcode liegt nicht auf dem Rechner, sondern auf GitHub (`Ketho/wow-ui-source-forever`).
 - Die Sandbox schreibt nicht in den AddOns-Ordner. Der Nutzer verlinkt die Addon-Ordner von Hand dorthin.
 
 ## Regeln
@@ -14,4 +14,7 @@ Arbeitsordner für Controller-Unterstützung in WoW Forever (WoW-Variante mit ei
 - Forevers Fenster-Manager `GamepadMode.FrameControlsManager` nie aufrufen (`FrameShown`, `AddManagedFrame`, `Focus*`, `ShowUIPanel` über ihn) und nie in seine Tabellen schreiben: das blockiert die Controller-Steuerung (Taint). Nur lesen (`shownFrames`, `focusedFrame`, `isUIFocused`) und `hooksecurefunc`/`HookScript`.
 - Der Spielclient ist deutsch: Rahmen nur am Namen erkennen, nie an Beschriftungen.
 - Vor einer Aussage, was ein Knopf im Spiel tut, die gespeicherten Belegungen und Einstellungen des Nutzers lesen (SavedVariables in `wow_addons/../../WTF/`), nicht nur Code-Kommentare oder Standardwerte.
-- Code-Kommentare und Log-Zeilen auf Englisch, Doku und Chat-Ausgaben auf Deutsch.
+- Code-Kommentare, Log-Zeilen und Texte im Spiel auf Englisch; Doku und Antworten an den Nutzer auf Deutsch.
+- Vor Aussagen über Forevers Fenster und Fokus dessen UI-Quellcode lesen (GitHub `Ketho/wow-ui-source-forever`), nicht aus Retail-Wissen schließen.
+- Ein Spielfenster, das unser sicherer Code direkt zeigt (`:Show()` über eine Frame-Ref), nimmt nie das Pad: Forevers Fenster-Manager übernimmt nur Fenster aus `ShowUIPanel` (ihr Knopf) und `FrameShown` (Quellcode; im Spiel prüft es Test 143).
+- Fixes, die in `test/all` schon gelöst sind, im Scratchpad-Klon je Branch mit `git apply -3` einspielen und dort gleich committen, kein `git stash` über Branches; Konflikte beim Merge nach `test/all` aus dem geprüften Arbeitsbaum übernehmen, Branch für Branch statt Octopus-Merge.
