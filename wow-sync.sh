@@ -16,7 +16,10 @@ fi
 sync() {
   pgrep -x Wow.exe > /dev/null && return
   git add -A
-  git diff --cached --quiet || git commit -qm "sync $(hostname)"
+  if ! git diff --cached --quiet && ! git commit -qm "sync $(hostname)"; then
+    echo "wow-sync: commit failed (git user.name / user.email set?)" >&2
+    return 1
+  fi
   if ! git pull -q --rebase; then
     [ -d .git/rebase-merge ] && git rebase --abort
     echo "wow-sync: pull failed (network or conflict)" >&2
@@ -28,10 +31,10 @@ sync() {
 # Timer and launcher can fire together; the lock is released before the game starts.
 exec 9> .git/wow-sync.lock
 flock -w 60 9 || exit 1
-if ! sync && [ $# -gt 0 ]; then
-  notify-send "WoW-Sync" "Abgleich fehlgeschlagen, Spiel nicht gestartet. Grund: ./wow-sync.sh in WTF/Account in einer Konsole"
+if ! sync; then
+  [ $# -gt 0 ] && notify-send "WoW-Sync" "Abgleich fehlgeschlagen, Spiel nicht gestartet. Grund: ./wow-sync.sh in WTF/Account in einer Konsole"
   exit 1
 fi
 exec 9>&-
 
-[ $# -gt 0 ] && exec "$@"
+[ $# -eq 0 ] || exec "$@"

@@ -2,6 +2,12 @@
 
 Zurückgestellt auf unbestimmte Zeit: zu aufwendig einzurichten und aktuell zu halten. Nicht eingerichtet.
 
+## Todo, bevor es eingerichtet wird
+
+- [ ] Deck-Einrichtung: `git config user.name` / `user.email` in `WTF/Account` setzen (sonst scheitert der Commit des Skripts) und einen SSH-Schlüssel für GitHub ohne Passwortabfrage hinterlegen (der Spielmodus kann keine Abfrage zeigen).
+- [ ] `wow-sync.sh`: Läuft `flock` beim Start über Steam in die Zeit (60 s), endet das Skript stumm, ohne Meldung und ohne Spiel; dort dieselbe `notify-send`-Meldung wie beim gescheiterten Abgleich.
+- [ ] „Was gesynct wird“ vollständig: in `WTF/Account/<Konto>/` liegen auch `bindings-cache.wtf`, `config-cache.wtf`, `macros-cache.txt`, `edit-mode-cache-account.txt` und `cache.md5` (Tastenbelegung, Makros, Edit Mode); sie werden mit gesynct.
+
 Ziel: Einstellungen und Daten der Addons (SavedVariables) sind auf beiden Geräten gleich. Das Spiel läuft nie auf beiden gleichzeitig.
 
 ## Was gesynct wird
