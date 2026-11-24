@@ -29,7 +29,7 @@ sync() {
 exec 9> .git/wow-sync.lock
 flock -w 60 9 || exit 1
 if ! sync && [ $# -gt 0 ]; then
-  notify-send "WoW-Sync" "Abgleich fehlgeschlagen, Spiel nicht gestartet: journalctl --user -u wow-sync"
+  notify-send "WoW-Sync" "Abgleich fehlgeschlagen, Spiel nicht gestartet. Grund: ./wow-sync.sh in WTF/Account in einer Konsole"
   exit 1
 fi
 exec 9>&-

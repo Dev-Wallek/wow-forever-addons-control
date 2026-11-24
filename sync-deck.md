@@ -62,5 +62,5 @@ Auf dem PC eine ImprovedForever-Einstellung ändern, Spiel beenden, eine Minute 
 
 ## Wenn's schiefgeht
 
-- Spiel startet nicht: `journalctl --user -u wow-sync` zeigt den Grund. Bei einem Konflikt (beide Geräte haben ohne Abgleich gespielt) in `WTF/Account` mit `git status` / `git log` entscheiden, welcher Stand bleibt.
+- Spiel startet nicht: in einer Konsole in `WTF/Account` `./wow-sync.sh` ausführen, es zeigt den Grund (beim Start über Steam geht die Meldung an Steam, `journalctl --user -u wow-sync` zeigt nur die Läufe des Timers). Bei einem Konflikt (beide Geräte haben ohne Abgleich gespielt) in `WTF/Account` mit `git status` / `git log` entscheiden, welcher Stand bleibt.
 - Ältere Stände: `git log`, eine Datei zurückholen mit `git checkout <commit> -- <Datei>`.
