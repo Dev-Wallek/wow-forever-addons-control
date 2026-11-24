@@ -13,4 +13,5 @@ Arbeitsordner für Controller-Unterstützung in WoW Forever (WoW-Variante mit ei
 - Im Arbeitsbaum von `ImprovedForever/` nie einen anderen Branch auschecken: das Spiel lädt die Module per Link von dort, ein `/reload` in der Zwischenzeit lädt den falschen Stand. Arbeit an anderen Branches in einem Klon im Scratchpad, zurück per `git fetch`.
 - Forevers Fenster-Manager `GamepadMode.FrameControlsManager` nie aufrufen (`FrameShown`, `AddManagedFrame`, `Focus*`, `ShowUIPanel` über ihn) und nie in seine Tabellen schreiben: das blockiert die Controller-Steuerung (Taint). Nur lesen (`shownFrames`, `focusedFrame`, `isUIFocused`) und `hooksecurefunc`/`HookScript`.
 - Der Spielclient ist deutsch: Rahmen nur am Namen erkennen, nie an Beschriftungen.
+- Bevor ich sage, was ein Knopf im Spiel tut, die gespeicherten Belegungen und Einstellungen des Nutzers lesen (SavedVariables unter `WTF/`), nicht nur Code-Kommentare oder Standardwerte.
 - Code-Kommentare und Log-Zeilen auf Englisch, Doku und Chat-Ausgaben auf Deutsch.
