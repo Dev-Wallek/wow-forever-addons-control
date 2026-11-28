@@ -10,7 +10,7 @@ Arbeitsordner für Controller-Unterstützung in WoW Forever (WoW-Variante mit ei
 
 ## Regeln
 
-- Das Pad hat keine Modifier-Taste (Shift/Strg): eine Zusatzfunktion bekommt eine Taste, die im jeweiligen Fenster sinnvoll und noch frei ist, nie `IsShiftKeyDown()`.
+- Das Pad hat keine Modifier-Taste (Shift/Strg): eine Zusatzfunktion am Pad bekommt eine Taste, die im jeweiligen Fenster sinnvoll und noch frei ist, nie `IsShiftKeyDown()`; Shift mit Maus und Tastatur bleibt erlaubt.
 - Im Arbeitsbaum von `ImprovedForever/` nie einen anderen Branch auschecken: das Spiel lädt die Module per Link von dort, ein `/reload` in der Zwischenzeit lädt den falschen Stand. Arbeit an anderen Branches in einem Klon im Scratchpad, zurück per `git fetch`.
 - Forevers Fenster-Manager `GamepadMode.FrameControlsManager` nie aufrufen (`FrameShown`, `AddManagedFrame`, `Focus*`, `ShowUIPanel` über ihn) und nie in seine Tabellen schreiben: das blockiert die Controller-Steuerung (Taint). Nur lesen (`shownFrames`, `focusedFrame`, `isUIFocused`) und `hooksecurefunc`/`HookScript`.
 - Der Spielclient ist deutsch: Rahmen nur am Namen erkennen, nie an Beschriftungen.
