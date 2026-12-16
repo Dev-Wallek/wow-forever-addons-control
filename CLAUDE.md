@@ -8,6 +8,11 @@ Arbeitsordner für Controller-Unterstützung in WoW Forever (WoW-Variante mit ei
 - `wow_addons` ist ein Link auf den AddOns-Ordner des Spiels: nur lesen, nie committen. Die installierten Addons dort sind Referenz für die echte API dieses Clients; Forevers UI-Quellcode liegt nicht auf dem Rechner, sondern auf GitHub (`Ketho/wow-ui-source-forever`).
 - Die Sandbox schreibt nicht in den AddOns-Ordner. Der Nutzer verlinkt die Addon-Ordner von Hand dorthin.
 
+## Plans
+
+- order: ImprovedForever/plans/order.md
+- log: ImprovedForever/plans/execution-log.md
+
 ## Regeln
 
 - Das Pad hat keine Modifier-Taste (Shift/Strg): eine Zusatzfunktion am Pad bekommt eine Taste, die im jeweiligen Fenster sinnvoll und noch frei ist, nie `IsShiftKeyDown()`; Shift mit Maus und Tastatur bleibt erlaubt.
@@ -18,4 +23,6 @@ Arbeitsordner für Controller-Unterstützung in WoW Forever (WoW-Variante mit ei
 - Code-Kommentare, Log-Zeilen und Texte im Spiel auf Englisch; Doku und Antworten an den Nutzer auf Deutsch.
 - Vor Aussagen über Forevers Fenster und Fokus dessen UI-Quellcode lesen (GitHub `Ketho/wow-ui-source-forever`), nicht aus Retail-Wissen schließen.
 - Ein Spielfenster, das unser sicherer Code direkt zeigt (`:Show()` über eine Frame-Ref), nimmt nie das Pad: Forevers Fenster-Manager übernimmt nur Fenster aus `ShowUIPanel` (ihr Knopf) und `FrameShown` (Quellcode; im Spiel prüft es Test 143).
+- Vor jeder UI-Änderung mehrere Varianten in einem Artefakt zeigen und die Wahl des Nutzers abwarten, erst dann Code schreiben.
+- Bei jeder UI auf die Ränder achten: Inhalt mit gleichem Abstand innerhalb des Rahmens, kein Fenster über den Rand seines Elternfensters, nichts scheint durch, kein Text und kein Knopf auf einer Rahmenlinie; Höhe aus dem Inhalt berechnen und mit dem längsten Fall prüfen.
 - Fixes, die in `test/all` schon gelöst sind, im Scratchpad-Klon je Branch mit `git apply -3` einspielen und dort gleich committen, kein `git stash` über Branches; Konflikte beim Merge nach `test/all` aus dem geprüften Arbeitsbaum übernehmen, Branch für Branch statt Octopus-Merge.
