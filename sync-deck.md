@@ -1,27 +1,20 @@
 # Sync PC ↔ Steam Deck mit git
 
-Zurückgestellt auf unbestimmte Zeit: zu aufwendig einzurichten und aktuell zu halten. Nicht eingerichtet.
-
-## Todo, bevor es eingerichtet wird
-
-- [ ] Deck-Einrichtung: `git config user.name` / `user.email` in `WTF/Account` setzen (sonst scheitert der Commit des Skripts) und einen SSH-Schlüssel für GitHub ohne Passwortabfrage hinterlegen (der Spielmodus kann keine Abfrage zeigen).
-- [ ] `wow-sync.sh`: Läuft `flock` beim Start über Steam in die Zeit (60 s), endet das Skript stumm, ohne Meldung und ohne Spiel; dort dieselbe `notify-send`-Meldung wie beim gescheiterten Abgleich.
-- [ ] „Was gesynct wird“ vollständig: in `WTF/Account/<Konto>/` liegen auch `bindings-cache.wtf`, `config-cache.wtf`, `macros-cache.txt`, `edit-mode-cache-account.txt` und `cache.md5` (Tastenbelegung, Makros, Edit Mode); sie werden mit gesynct.
-
 Ziel: Einstellungen und Daten der Addons (SavedVariables) sind auf beiden Geräten gleich. Das Spiel läuft nie auf beiden gleichzeitig.
 
 ## Was gesynct wird
 
-- `WTF/Account/` als privates GitHub-Repo: SavedVariables (Account und Charakter) und `AddOns.txt` je Charakter (welche Addons an sind). 10 MB Text.
+- `WTF/Account/` als privates GitHub-Repo, ganz: SavedVariables (Account und Charakter), `AddOns.txt` je Charakter (welche Addons an sind) und die `-cache`-Dateien (`bindings-cache.wtf`, `config-cache.wtf`, `macros-cache.txt`, `edit-mode-cache-account.txt`, `cache.md5`: Tastenbelegung, Makros, Edit Mode). Etwa 27 MB Text.
 - Nicht gesynct: `WTF/Config.wtf` (Grafik, Auflösung), `WTF/GamePadConfig_Default.json`, `WTF/gamecontrollerdb.txt`; sie liegen außerhalb von `WTF/Account/` und bleiben je Gerät.
 - `Interface/AddOns/` (1,8 GB) bleibt außen vor: Fremd-Addons von Hand auf beiden Geräten aktualisieren, die git-Ordner (`ImprovedForever*`, `ForeverTestPad`) per `git pull`.
 
 ## Wie es läuft
 
-`wow-sync.sh` liegt im Repo selbst. Es gleicht nur ab, wenn `Wow.exe` nicht läuft: lokale Änderungen committen, `git pull --rebase`, `git push`.
+`wow-sync.sh` liegt im Repo selbst. Ein systemd-Timer ruft es jede Minute auf, auch im Spielmodus des Decks. Läuft `Wow.exe`, tut es nichts; sonst committet es lokale Änderungen, holt den Stand des anderen Geräts (`git pull --rebase`) und schiebt den eigenen hoch (`git push`).
 
-- Ein systemd-Timer ruft es jede Minute auf, auch im Spielmodus des Decks und nach dem Aufwachen.
-- In den Startoptionen von Steam (Battle.net) steht es vor `%command%`: vor dem Start wird abgeglichen; schlägt das fehl (kein Netz, Konflikt), startet das Spiel nicht.
+- Vor dem Start: wie das Spiel gestartet wird (Battle.net, Faugus, Steam), ist gleich; solange es nicht läuft, ist der Stand höchstens eine Minute alt.
+- Im Spiel: nichts; das Spiel schreibt die SavedVariables erst beim Ausloggen oder `/reload`.
+- Nach dem Beenden: spätestens eine Minute später ist der Stand hochgeladen.
 
 ## 1. PC einrichten
 
@@ -44,25 +37,19 @@ WoW-Ordner finden:
 find ~ -maxdepth 12 -type d -path '*_forever_/WTF' 2>/dev/null
 ```
 
-Dann im gefundenen `WTF`:
+Dann im gefundenen `WTF` (der SSH-Schlüssel des Decks muss bei GitHub hinterlegt sein und ohne Passwortabfrage gehen, der Spielmodus kann keine zeigen):
 
 ```
 mv Account Account.deck-alt
 git clone git@github.com:<user>/wow-wtf.git Account
-Account/wow-sync.sh install
-```
-
-## 3. Steam auf beiden Geräten
-
-Battle.net → Eigenschaften → Startoptionen:
-
-```
-"<Pfad zu WTF/Account>/wow-sync.sh" %command%
+cd Account
+git config user.name "Steam Deck" && git config user.email "<deine Mail>"
+./wow-sync.sh install
 ```
 
 ## Regel beim Wechseln
 
-Spiel beenden, dann ist der Rest automatisch: der Timer schiebt den Stand innerhalb einer Minute hoch. Das Deck also nicht direkt nach dem Beenden in den Standby schicken.
+Spiel beenden und eine Minute warten, bevor das Deck in den Standby geht oder am anderen Gerät gespielt wird: so lange braucht der Timer zum Hochladen.
 
 ## Probe
 
@@ -70,5 +57,7 @@ Auf dem PC eine ImprovedForever-Einstellung ändern, Spiel beenden, eine Minute 
 
 ## Wenn's schiefgeht
 
-- Spiel startet nicht: in einer Konsole in `WTF/Account` `./wow-sync.sh` ausführen, es zeigt den Grund (beim Start über Steam geht die Meldung an Steam, `journalctl --user -u wow-sync` zeigt nur die Läufe des Timers). Bei einem Konflikt (beide Geräte haben ohne Abgleich gespielt) in `WTF/Account` mit `git status` / `git log` entscheiden, welcher Stand bleibt.
+- Stand kommt nicht an: `journalctl --user -u wow-sync` zeigt den Grund (Commit, Pull oder Push gescheitert), in einer Konsole in `WTF/Account` zeigt `./wow-sync.sh` ihn sofort.
+- Konflikt (auf einem Gerät gespielt, bevor das andere hochgeladen hatte): in `WTF/Account` mit `git status` / `git log` entscheiden, welcher Stand bleibt; bis dahin gleicht der Timer nicht ab.
 - Ältere Stände: `git log`, eine Datei zurückholen mit `git checkout <commit> -- <Datei>`.
+- Das Repo wird groß (Preisdaten des Auktionshauses, bis Hearthmarket sie liefert): die alte Geschichte einmal zusammenfassen.
