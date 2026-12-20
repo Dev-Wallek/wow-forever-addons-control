@@ -55,9 +55,13 @@ Spiel beenden und eine Minute warten, bevor das Deck in den Standby geht oder am
 
 Auf dem PC eine ImprovedForever-Einstellung ändern, Spiel beenden, eine Minute warten, auf dem Deck starten: die Einstellung steht dort.
 
+## Anzeige auf dem Deck
+
+Das Decky-Plugin im Repo `wow-sync-decky/` neben dieser Datei zeigt im Schnellmenü Zustand, lokale Änderungen, nicht Hochgeladenes, letzte Prüfung, letztes Hoch- und Herunterladen und hat „Jetzt abgleichen“. Es liest `.git/wow-sync.status`, die `wow-sync.sh` bei jedem Lauf schreibt. Bauen und installieren: README dort.
+
 ## Wenn's schiefgeht
 
-- Stand kommt nicht an: `journalctl --user -u wow-sync` zeigt den Grund (Commit, Pull oder Push gescheitert), in einer Konsole in `WTF/Account` zeigt `./wow-sync.sh` ihn sofort.
+- Stand kommt nicht an: das Plugin oder `journalctl --user -u wow-sync` zeigt den Grund (Commit, Netz oder Konflikt), in einer Konsole in `WTF/Account` zeigt `./wow-sync.sh` ihn sofort.
 - Konflikt (auf einem Gerät gespielt, bevor das andere hochgeladen hatte): in `WTF/Account` mit `git status` / `git log` entscheiden, welcher Stand bleibt; bis dahin gleicht der Timer nicht ab.
 - Ältere Stände: `git log`, eine Datei zurückholen mit `git checkout <commit> -- <Datei>`.
 - Das Repo wird groß (Preisdaten des Auktionshauses, bis Hearthmarket sie liefert): die alte Geschichte einmal zusammenfassen.
