@@ -9,6 +9,11 @@ Arbeitsordner für Controller-Unterstützung in WoW Forever (WoW-Variante mit ei
 - `wow_addons` ist ein Link auf den AddOns-Ordner des Spiels: nur lesen, nie committen. Die installierten Addons dort sind Referenz für die echte API dieses Clients; Forevers UI-Quellcode liegt nicht auf dem Rechner, sondern auf GitHub (`Ketho/wow-ui-source-forever`).
 - Die Sandbox schreibt nicht in den AddOns-Ordner. Der Nutzer verlinkt die Addon-Ordner von Hand dorthin.
 
+## Plans
+
+- order: ImprovedForever/plans/order.md
+- log: ImprovedForever/plans/execution-log.md
+
 ## Regeln
 
 - Das Pad hat keine Modifier-Taste (Shift/Strg): eine Zusatzfunktion am Pad bekommt eine Taste, die im jeweiligen Fenster sinnvoll und noch frei ist, nie `IsShiftKeyDown()`; Shift mit Maus und Tastatur bleibt erlaubt.
