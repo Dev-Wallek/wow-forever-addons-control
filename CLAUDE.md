@@ -4,14 +4,9 @@ Arbeitsordner für Controller-Unterstützung in WoW Forever (WoW-Variante mit ei
 
 - `ImprovedForever/`: Fork von ImprovedForever; die Funktionen entstehen dort als Module.
 - `ForeverTestPad/`: Test-Addon (Sonden und Tests im Spiel), wird nicht ausgeliefert.
-- Pläne, Todos und Review-Befunde liegen in `ImprovedForever/plans/`, über `.git/info/exclude` von Git ausgeschlossen: nur lokal, in keinem Repo. Nur die Tests im Spiel liegen versioniert in `ForeverTestPad/tests/` (`tests.md`, `next-tests.md`).
+- Die Tests im Spiel liegen in `ForeverTestPad/tests/` (`tests.md`, `next-tests.md`).
 - `wow_addons` ist ein Link auf den AddOns-Ordner des Spiels: nur lesen, nie committen. Die installierten Addons dort sind Referenz für die echte API dieses Clients; Forevers UI-Quellcode liegt nicht auf dem Rechner, sondern auf GitHub (`Ketho/wow-ui-source-forever`).
 - Die Sandbox schreibt nicht in den AddOns-Ordner. Der Nutzer verlinkt die Addon-Ordner von Hand dorthin.
-
-## Plans
-
-- order: ImprovedForever/plans/order.md
-- log: ImprovedForever/plans/execution-log.md
 
 ## Regeln
 
